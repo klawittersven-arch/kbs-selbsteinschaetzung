@@ -1,0 +1,402 @@
+{
+  "name": "Français",
+  "ui": {
+    "info1": "Vous évaluez votre participation en cours. Ce n’est pas encore votre note.",
+    "info2": "{Lehrkraft} remplit le même questionnaire sur vous. Ensuite, vous parlez ensemble de votre note orale.",
+    "warum": "Pourquoi est-ce important ? L’examen final a aussi une partie orale. Si vous parlez en cours, vous vous entraînez pour cela.",
+    "regel1": "Lisez bien chaque question.",
+    "regel2": "Répondez honnêtement. Il n’y a pas de bonne ou de mauvaise réponse.",
+    "regel3": "Pensez à la période depuis le début de l’année scolaire.",
+    "regel4": "Le questionnaire dure environ 12 minutes. Vous pouvez faire une pause – vos réponses sont enregistrées sur ce portable.",
+    "ahText": "Les questions suivantes ne comptent pas pour la note. Elles servent à l’entretien avec {Lehrkraft}.",
+    "tempo": "Veuillez lire la question attentivement.",
+    "fertigText": "Vous avez répondu à toutes les questions. Vous pouvez encore revenir en arrière et changer vos réponses.",
+    "ergebnisText": "Ce chiffre vient de vos réponses. Ce n’est pas votre note.",
+    "eigeneFrage": "Quelle note vous donneriez-vous ?",
+    "warumFrage": "Pourquoi ? (facultatif) Écrivez ici si votre note doit être meilleure ou moins bonne que votre auto-évaluation.",
+    "danke": "Merci ! Votre questionnaire a été envoyé.",
+    "feedbackFrage": "Voulez-vous aussi donner à {Lehrkraft} un retour sur le cours ? Facultatif et sans votre nom.",
+    "fbInfo1": "Ici, vous pouvez dire à {Lehrkraft} comment vous vivez les cours. Cet avis est facultatif.",
+    "fbInfo2": "Il est anonyme : votre nom et l’heure ne sont pas enregistrés.",
+    "fbNote": "Quelle note donnez-vous à {Lehrkraft} pour les cours ?",
+    "fbBleiben": "Ceci doit rester comme avant : (facultatif)",
+    "fbAendern": "Ceci devrait changer : (facultatif)",
+    "fbDanke": "Merci pour votre avis !",
+    "rmTitel": "Ce que montrent vos réponses",
+    "rmStaerken": "Voici ce que vous faites déjà bien :",
+    "rmAnsatz": "Vous pouvez vous appuyer sur ceci :",
+    "rmEhrlich": "Vous avez répondu honnêtement. C’est un bon premier pas.",
+    "rmTipps": "Voici ce que vous pouvez essayer ensuite :",
+    "rmWeiterSo": "Continuez comme ça ! Restez motivé(e) – et aidez les autres quand ils ne comprennent pas quelque chose.",
+    "rmSchluss": "Choisissez un conseil et essayez-le pendant les prochains cours.",
+    "fbMehrere": "Plusieurs réponses possibles.",
+    "fbWeiter": "Suivant",
+    "geraetHinweis": "Important : remplissez le questionnaire sur un seul portable et pas dans un onglet privé. Sinon, vous ne pourrez plus retrouver vos réponses.",
+    "klasseWaehlen": "Touchez votre classe.",
+    "nameEingeben": "Écrivez votre prénom.",
+    "nameHinweis": "Prénom + première lettre du nom de famille, p. ex. « Lena M. ». Le prénom seul suffit si personne d’autre dans votre classe ne l’a.",
+    "initialNoetig": "Ce prénom existe déjà dans votre classe. Ajoutez la première lettre de votre nom de famille, p. ex. « Lena M. ».",
+    "nameVergeben": "Ce nom existe déjà dans votre classe. Si c’est vous : ouvrez le questionnaire sur le portable avec lequel vous avez commencé. Sinon, ajoutez la première lettre de votre nom de famille.",
+    "geschlossen": "Pour le moment, le questionnaire chez {Lehrkraft} est fermé."
+  },
+  "skalen": {
+    "zust": [
+      "pas du tout vrai",
+      "peu vrai",
+      "en partie vrai",
+      "plutôt vrai",
+      "tout à fait vrai"
+    ],
+    "haeuf": [
+      "presque jamais",
+      "rarement",
+      "parfois",
+      "souvent",
+      "presque toujours"
+    ],
+    "stunden": [
+      "dans presque aucun cours",
+      "dans quelques cours",
+      "dans environ la moitié des cours",
+      "dans la plupart des cours",
+      "dans presque tous les cours"
+    ]
+  },
+  "fragen": {
+    "R1": "Quand je donne ma solution pendant la correction de la fiche, l’enseignant doit souvent la corriger ou la compléter.",
+    "R3": "Mes réponses correspondent exactement à la question.",
+    "R4": "Je parle souvent longtemps de choses qui ne concernent pas directement la question.",
+    "T1": "Qu’est-ce qui vous correspond le mieux ?",
+    "T2": "L’enseignant pose une question « pourquoi », p. ex. « Pourquoi est-ce important ? ». Que faites-vous le plus souvent ?",
+    "T3": "Un(e) camarade donne une réponse. Vous pensez que la réponse n’est pas tout à fait juste. Que faites-vous le plus souvent ?",
+    "T4": "J’apporte des expériences du stage pratique qui correspondent exactement au sujet.",
+    "T5": "Dans un cas pratique, je reconnais ce qui est important et ce qui ne l’est pas.",
+    "T6": "L’enseignant pose une question difficile. La réponse n’est pas dans les documents. Que faites-vous le plus souvent ?",
+    "A1": "J’utilise les termes techniques que nous avons appris en cours.",
+    "A2": "Je réponds le plus souvent avec un seul mot ou une demi-phrase.",
+    "A3": "Les autres comprennent ce que je veux dire – même si mon allemand n’est pas parfait.",
+    "A4": "Vous voulez dire quelque chose, mais le mot technique ne vous vient pas. Que faites-vous le plus souvent ?",
+    "A5": "L’enseignant pose souvent une nouvelle question parce qu’il ne comprend pas ce que je veux dire.",
+    "A6": "L’enseignant montre cette image et demande : « Que voyez-vous sur l’image ? » Quelle réponse est typique pour vous ?",
+    "A7": "Quand je dis quelque chose, on me dit souvent : « Plus fort, s’il vous plaît ! » ou « Encore une fois, s’il vous plaît. »",
+    "A8": "Je parle assez fort et clairement pour que même les personnes du dernier rang me comprennent.",
+    "AK1": "Combien de fois levez-vous la main volontairement pendant un cours (45 minutes) ?",
+    "AK2": "Dans combien de cours ne levez-vous pas du tout la main ?",
+    "AK5": "Le plus souvent, j’attends que l’enseignant m’interroge.",
+    "AK6": "Quand je ne suis pas sûr(e) que mon allemand est correct, je préfère ne rien dire.",
+    "AK7": "Quand je ne comprends pas quelque chose, je préfère ne pas poser de question.",
+    "AK8": "Qu’est-ce qui vous correspond le mieux ?",
+    "AK9": "Au début du cours, je participe. Plus tard, j’arrête le plus souvent.",
+    "Z1": "Quand l’enseignant me demande ce qu’un(e) camarade vient de dire, je peux le répéter.",
+    "Z2": "Pendant que quelqu’un parle en cours, je parle avec mon voisin – dans n’importe quelle langue.",
+    "Z3": "En cours, j’utilise mon téléphone pour des choses privées, p. ex. WhatsApp, Instagram, TikTok, vidéos.",
+    "Z4": "Dans les discussions, c’est important pour moi d’avoir raison.",
+    "Z5": "Je peux accepter que deux réponses différentes puissent être justes.",
+    "P1": "Pendant un travail individuel écrit, j’ai déjà écrit quelque chose après 5 minutes.",
+    "P3": "Vous ne comprenez pas un exercice. Que faites-vous le plus souvent ?",
+    "P4": "Dans les travaux de groupe, je donne mes idées et je participe.",
+    "K1": "Veuillez toucher « trifft kaum zu » (peu vrai) pour cette phrase.",
+    "K2": "Avec cette question, nous vérifions si vous lisez bien : veuillez toucher « manchmal » (parfois).",
+    "H1": "J’arrive en retard en cours – le matin ou après la pause.",
+    "H3": "En cours, je pose la tête sur la table, je me détourne ou je suis très affalé(e) sur ma chaise.",
+    "H4": "J’ai mes documents et un stylo avec moi.",
+    "H5": "Quand j’ai été absent(e), je rattrape moi-même les contenus manqués.",
+    "H6": "Je quitte la salle pendant le cours, p. ex. pour aller aux toilettes ou téléphoner.",
+    "H7": "Je termine les devoirs à la maison (p. ex. ILS) avant la date limite.",
+    "R5": "Mes réponses en cours sont le plus souvent justes sur le fond.",
+    "AK10": "Quand l’enseignant pose une question à la classe, je lève souvent la main avant les autres.",
+    "P5": "Pendant les phases de travail, je mets longtemps à commencer l’exercice."
+  },
+  "opt": {
+    "T1": [
+      "Je préfère dire des faits qui sont dans les documents.",
+      "J’aime expliquer pourquoi une chose est ainsi."
+    ],
+    "T2": [
+      "J’attends qu’une autre personne réponde.",
+      "Je lis un passage adapté de mes documents.",
+      "J’explique la réponse avec mes propres mots.",
+      "J’explique la réponse et je la relie à quelque chose que nous avons appris avant."
+    ],
+    "T3": [
+      "Je ne dis rien.",
+      "Je le dis tout bas à mon voisin.",
+      "Je l’interromps tout de suite.",
+      "Je lève la main et je complète la réponse.",
+      "Je lève la main et j’explique calmement pourquoi je vois les choses autrement."
+    ],
+    "T6": [
+      "J’attends qu’une autre personne réponde.",
+      "Je dis que je ne sais pas.",
+      "Je réfléchis et je donne une idée, même si je ne suis pas sûr(e).",
+      "Je réfléchis, je propose une solution et je la justifie."
+    ],
+    "A4": [
+      "Alors je préfère ne rien dire.",
+      "Je le dis dans ma langue à mon voisin.",
+      "Je le décris avec des mots simples.",
+      "Je le décris et je demande le mot technique."
+    ],
+    "A6": [
+      "« Une femme. » (deux mots)",
+      "« Une vieille femme à la fenêtre. » (une demi-phrase)",
+      "« Sur l’image, une femme âgée est assise à la fenêtre. » (une phrase entière)",
+      "« Sur l’image, une femme âgée est assise seule dans sa chambre en maison de retraite. Je pense qu’elle se sent seule parce que personne ne lui rend visite. » (phrases entières avec une raison)"
+    ],
+    "AK1": [
+      "0 fois",
+      "1 fois",
+      "2 à 3 fois",
+      "4 à 5 fois",
+      "plus de 5 fois"
+    ],
+    "AK8": [
+      "Je préfère donner des réponses courtes dont je suis sûr(e).",
+      "Je dis aussi quelque chose quand je ne suis pas encore sûr(e)."
+    ],
+    "P3": [
+      "J’attends que nous corrigions l’exercice.",
+      "Je fais autre chose.",
+      "Je relis l’exercice et je commence.",
+      "Je demande à mon voisin.",
+      "Je demande à l’enseignant."
+    ]
+  },
+  "extra": {
+    "P4": "Nous n’avons pas eu de travail de groupe.",
+    "H5": "Je n’ai pas été absent(e).",
+    "H7": "Nous n’avions pas de devoirs à la maison."
+  },
+  "glossar": {
+    "freiwillig": "volontairement : vous levez la main vous-même. Personne ne vous a interrogé(e).",
+    "Besprechung": "correction : nous parlons ensemble des solutions.",
+    "Einzelarbeit": "travail individuel : vous travaillez seul(e) sur un exercice.",
+    "Gruppenarbeit": "travail de groupe : vous travaillez avec d’autres sur un exercice.",
+    "Fachbegriff": "terme technique : un mot de la matière que l’on apprend en cours.",
+    "Praxis": "pratique : votre travail dans l’établissement de formation.",
+    "ergänzen": "compléter : dire quelque chose qui manque encore.",
+    "Diskussion": "discussion : plusieurs personnes disent leur avis et leurs raisons.",
+    "akzeptieren": "accepter : laisser valoir quelque chose, même si on le voit autrement.",
+    "Fallbeispiel": "cas pratique : une histoire sur une personne, avec laquelle nous apprenons en cours.",
+    "Selbsteinschätzung": "auto-évaluation : vous dites vous-même si vous faites bien quelque chose.",
+    "Äußerung": "propos : quelque chose que quelqu’un dit.",
+    "bevorzugen": "favoriser : traiter quelqu’un mieux que les autres.",
+    "Tempo": "rythme : la vitesse à laquelle le cours avance.",
+    "unruhig": "agité : bruyant, beaucoup de personnes parlent ou bougent.",
+    "Unterlagen": "documents : fiches, cahiers, livres et notes du cours",
+    "Arbeitsphase": "phase de travail : moment du cours où vous travaillez seul(e) ou en groupe sur un exercice"
+  },
+  "fb": {
+    "F1": "{Lehrkraft} explique les exercices de façon à ce que je sache quoi faire.",
+    "F2": "Souvent, je ne sais pas ce que je dois faire dans un exercice.",
+    "F3": "{Lehrkraft} traite tout le monde de façon juste.",
+    "F4": "{Lehrkraft} favorise certains élèves.",
+    "F5": "Je me suis senti(e) blessé(e) ou insulté(e) par des propos de {Lehrkraft}.",
+    "F6": "J’ose poser des questions en cours.",
+    "F7": "Pour moi, le rythme du cours est …",
+    "F8": "Les supports (p. ex. fiches, textes) sont faciles à comprendre au niveau de la langue.",
+    "F12": "En cours, il y a souvent tellement d’agitation que j’ai du mal à me concentrer.",
+    "F13": "{Lehrkraft} reste calme quand il y a une dispute ou de l’agitation.",
+    "F14": "Je sais comment ma note orale est décidée.",
+    "F15": "Veuillez toucher ici « teils, teils » (en partie vrai).",
+    "F16": "J’apprends beaucoup dans le cours de {Lehrkraft}."
+  },
+  "fbopt": {
+    "F5": [
+      "jamais",
+      "une fois",
+      "plusieurs fois",
+      "souvent"
+    ],
+    "F7": [
+      "beaucoup trop lent",
+      "un peu trop lent",
+      "juste bien",
+      "un peu trop rapide",
+      "beaucoup trop rapide"
+    ]
+  },
+  "fbextra": {},
+  "rm": {
+    "R_genau": {
+      "staerke": "Vos réponses correspondent exactement à la question.",
+      "tipp": "Écoutez bien ce qui est demandé et répondez exactement à cela. Court et juste vaut mieux que long."
+    },
+    "T_warum": {
+      "staerke": "Vous expliquez aussi pourquoi une chose est ainsi – pas seulement ce qui est dans les documents.",
+      "tipp": "Ne dites pas seulement des faits. Expliquez avec vos propres mots pourquoi une chose est ainsi. Une idée vaut mieux que rien."
+    },
+    "T_ergaenzen": {
+      "staerke": "Quand une réponse n’est pas tout à fait juste, vous levez la main et vous la complétez.",
+      "tipp": "Une réponse n’est pas tout à fait juste ? Levez la main et complétez-la – au lieu de ne rien dire ou de parler sans lever la main."
+    },
+    "T_praxis": {
+      "staerke": "Vous apportez des expériences du stage pratique qui conviennent et vous voyez ce qui est important dans un cas.",
+      "tipp": "Parlez de votre stage pratique quand cela correspond au sujet, par exemple : „Ich habe in der Praxis erlebt, dass …“ (En stage, j’ai vécu que …)"
+    },
+    "A_fach": {
+      "staerke": "Vous utilisez les termes techniques. Et quand un mot vous manque, vous le décrivez.",
+      "tipp": "Utilisez les termes techniques du cours. S’il vous manque un mot, décrivez-le avec des mots simples."
+    },
+    "A_saetze": {
+      "staerke": "Vous répondez avec des phrases entières.",
+      "tipp": "Répondez avec des phrases entières. Pas seulement „Eine Frau.“, mais : „Auf dem Bild sitzt eine ältere Frau am Fenster.“ (Sur l’image, une femme âgée est assise à la fenêtre.)"
+    },
+    "A_klar": {
+      "staerke": "Les autres comprennent bien ce que vous voulez dire.",
+      "tipp": "Réfléchissez un instant avant de parler : quelle est ma phrase la plus importante ? Dites-la de façon courte et claire."
+    },
+    "A_laut": {
+      "staerke": "Vous parlez fort et clairement.",
+      "tipp": "Parlez fort et clairement – pour que le dernier rang vous comprenne aussi. Regardez la classe en parlant."
+    },
+    "AK_melden": {
+      "staerke": "Vous levez la main de vous-même et vous donnez vos solutions.",
+      "tipp": "Fixez-vous un objectif : à chaque cours, je lève la main au moins deux fois de moi-même – par exemple quand nous corrigeons les exercices."
+    },
+    "AK_dranbleiben": {
+      "staerke": "Vous participez jusqu’à la fin du cours.",
+      "tipp": "Restez actif/active jusqu’à la fin du cours. Levez aussi la main pendant la deuxième moitié."
+    },
+    "AK_mut": {
+      "staerke": "Vous osez dire quelque chose, même si vous n’êtes pas tout à fait sûr(e).",
+      "tipp": "Osez : dites votre idée, même si vous n’êtes pas tout à fait sûr(e) ou si votre allemand n’est pas parfait. Les erreurs font partie de l’apprentissage."
+    },
+    "AK_fragen": {
+      "staerke": "Vous posez des questions quand vous ne comprenez pas quelque chose.",
+      "tipp": "Posez des questions quand vous ne comprenez pas quelque chose. Souvent, d’autres ont la même question."
+    },
+    "Z_zuhoeren": {
+      "staerke": "Vous écoutez quand les autres parlent.",
+      "tipp": "Écoutez quand les autres parlent – sans bavarder à côté. Vous pourrez ensuite bien rebondir sur leurs réponses."
+    },
+    "Z_handy": {
+      "staerke": "Vous ne vous laissez pas distraire par votre téléphone en cours.",
+      "tipp": "Rangez votre téléphone en cours – sauf si nous travaillons avec."
+    },
+    "Z_offen": {
+      "staerke": "Vous acceptez les autres opinions.",
+      "tipp": "Dans les discussions, écoutez les autres opinions. Souvent, deux réponses peuvent être justes."
+    },
+    "P_schreiben": {
+      "staerke": "Pendant le travail individuel, vous écrivez vous-même vos solutions.",
+      "tipp": "Pendant le travail individuel, écrivez votre propre solution – même si elle n’est pas encore parfaite. Pendant la correction, vous verrez ce que vous savez déjà faire."
+    },
+    "P_anfangen": {
+      "staerke": "Pendant les phases de travail, vous commencez vite – et quand vous ne comprenez pas un exercice, vous posez une question.",
+      "tipp": "Commencez tout de suite pendant les phases de travail. Vous ne comprenez pas un exercice ? Relisez-le – ou posez une question."
+    },
+    "P_gruppe": {
+      "staerke": "Dans le travail de groupe, vous partagez vos idées.",
+      "tipp": "Partagez vos idées dans le travail de groupe. Votre groupe a besoin de vous."
+    },
+    "R_richtig": {
+      "staerke": "Vos réponses sont le plus souvent justes sur le fond.",
+      "tipp": "Avant le cours, regardez pendant 10 minutes vos documents des derniers cours. Vos réponses seront alors plus souvent justes."
+    }
+  },
+  "fbnach": {
+    "F6n": {
+      "text": "Qu’est-ce qui vous empêche de poser des questions en cours ?",
+      "opt": [
+        "J’ai peur que la classe se moque de moi ou dise du mal de moi.",
+        "J’ai peur de la réaction de {Lehrkraft} (p. ex. agacé ou pas aimable).",
+        "Je ne veux pas montrer que je n’ai pas compris quelque chose.",
+        "C’est difficile pour moi de poser la question en allemand.",
+        "Souvent, je ne sais pas exactement quoi demander.",
+        "Il y a trop de bruit, ou il n’y a pas de bon moment.",
+        "Je préfère demander à mes camarades.",
+        "La plupart du temps, je n’ai pas de questions."
+      ],
+      "frei": "Autre raison (facultatif) :"
+    },
+    "F5n": {
+      "text": "Dans quelle situation était-ce ?",
+      "opt": [
+        "J’ai été critiqué(e) devant la classe et j’ai eu honte.",
+        "Le ton était désagréable ou trop fort.",
+        "C’était à propos de mes résultats (p. ex. une réponse ou une note).",
+        "C’était à propos de ma langue ou de mon allemand.",
+        "C’était à propos de mon origine, de ma religion ou de mon apparence.",
+        "C’était une blague ou de l’ironie que je n’ai pas trouvée drôle.",
+        "On m’a fait une remarque (p. ex. pour un retard ou le portable) et je l’ai trouvée injuste."
+      ],
+      "frei": "Que s’est-il passé ? Qu’est-ce qui vous a blessé(e) ? Qu’est-ce qui aurait aidé ? (facultatif)"
+    },
+    "F2n": {
+      "text": "Quelle est le plus souvent la raison quand vous ne savez pas quoi faire dans un exercice ?",
+      "opt": [
+        "La consigne est difficile à comprendre.",
+        "{Lehrkraft} explique l’exercice trop vite.",
+        "Il y a trop de sous-questions en même temps.",
+        "Je ne comprends pas les termes techniques.",
+        "Il y a trop de bruit et je n’entends pas bien l’explication.",
+        "Je n’ose pas poser de question.",
+        "J’étais distrait(e) (p. ex. portable ou bavardages)."
+      ],
+      "frei": "Autre raison (facultatif) :"
+    },
+    "F3n": {
+      "text": "Dans quels cas trouvez-vous cela injuste ?",
+      "opt": [
+        "Qui est interrogé en cours.",
+        "Les notes et les évaluations.",
+        "Les règles ne sont pas les mêmes pour tous (p. ex. retard, portable, manger).",
+        "Qui reçoit de l’aide ou de l’attention.",
+        "{Lehrkraft} parle plus gentiment à certains qu’à d’autres."
+      ],
+      "frei": "Quoi exactement ? (facultatif)"
+    },
+    "F7l": {
+      "text": "Quand est-ce trop lent pour vous ?",
+      "opt": [
+        "Quand {Lehrkraft} explique quelque chose.",
+        "Pendant les phases de travail (seul(e) ou en groupe).",
+        "Pendant la correction des exercices.",
+        "Pendant les discussions."
+      ],
+      "frei": "Autre (facultatif) :"
+    },
+    "F7s": {
+      "text": "Quand est-ce trop rapide pour vous ?",
+      "opt": [
+        "Quand {Lehrkraft} explique quelque chose.",
+        "Pendant les phases de travail (seul(e) ou en groupe).",
+        "Pendant la correction des exercices.",
+        "Pendant les discussions."
+      ],
+      "frei": "Autre (facultatif) :"
+    },
+    "F8n": {
+      "text": "Qu’est-ce qui est difficile dans les supports ?",
+      "opt": [
+        "Les termes techniques.",
+        "Les phrases longues.",
+        "La consigne.",
+        "Il y a trop de texte.",
+        "Il y a trop peu de place pour écrire."
+      ],
+      "frei": "Autre (facultatif) :"
+    },
+    "F12n": {
+      "text": "Qu’est-ce qui vous dérange le plus ?",
+      "opt": [
+        "Les bavardages.",
+        "Les portables.",
+        "Les retards ou les allées et venues pendant le cours.",
+        "Manger en cours.",
+        "Les rires forts ou les blagues."
+      ],
+      "frei": "Autre (facultatif) :"
+    },
+    "F12p": {
+      "text": "Quand est-ce le plus agité ?",
+      "opt": [
+        "Au début du cours.",
+        "Pendant les phases de travail.",
+        "Pendant la correction.",
+        "À la fin du cours."
+      ]
+    }
+  }
+}

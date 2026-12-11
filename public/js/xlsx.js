@@ -1,0 +1,119 @@
+/* Kleine Excel-Datei (.xlsx) im Browser erzeugen – ohne fremde Bibliothek.
+ * Eine Tabelle mit Titelzeile, fetter Kopfzeile (fixiert, mit Filter), Zahlen mit einer Nachkommastelle. */
+
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  // Steuerzeichen sind in XML nicht erlaubt
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+
+function spalte(i) { let s = ''; i += 1; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+function zelle(wert, ref, stil) {
+  if (wert === null || wert === undefined || wert === '') return `<c r="${ref}"${stil ? ` s="${stil}"` : ''}/>`;
+  if (typeof wert === 'number' && Number.isFinite(wert)) return `<c r="${ref}" s="${stil || 2}"><v>${wert}</v></c>`;
+  return `<c r="${ref}" t="inlineStr"${stil ? ` s="${stil}"` : ''}><is><t xml:space="preserve">${esc(wert)}</t></is></c>`;
+}
+
+function blattXml(kopf, zeilen, titel) {
+  const breiten = kopf.map((k, i) => Math.min(60, Math.max(String(k).length + 2, ...zeilen.map((z) => String(z[i] ?? '').length + 2), 8)));
+  const rows = [];
+  rows.push(`<row r="1">${zelle(titel, 'A1', 1)}</row>`);
+  rows.push(`<row r="3">${kopf.map((k, i) => zelle(k, spalte(i) + '3', 1)).join('')}</row>`);
+  zeilen.forEach((z, j) => {
+    const r = j + 4;
+    rows.push(`<row r="${r}">${z.map((w, i) => zelle(w, spalte(i) + r, typeof w === 'number' ? 2 : 3)).join('')}</row>`);
+  });
+  const letzte = spalte(kopf.length - 1);
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${breiten.map((b, i) => `<col min="${i + 1}" max="${i + 1}" width="${b}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${rows.join('')}</sheetData>
+<autoFilter ref="A3:${letzte}${Math.max(3, zeilen.length + 3)}"/>
+</worksheet>`;
+}
+
+const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
+<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="4">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+function dateien(blattName, kopf, zeilen, titel) {
+  return {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`,
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="${esc(blattName.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets>
+<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${esc(blattName.slice(0, 31))}'!$A$3:$${spalte(kopf.length - 1)}$${Math.max(3, zeilen.length + 3)}</definedName></definedNames>
+</workbook>`,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`,
+    'xl/styles.xml': STYLES,
+    'xl/worksheets/sheet1.xml': blattXml(kopf, zeilen, titel)
+  };
+}
+
+/* ---------- ZIP (ohne Kompression) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+export function zip(dateienObj) {
+  const enc = new TextEncoder();
+  const teile = [], zentral = [];
+  let versatz = 0;
+  for (const [name, inhalt] of Object.entries(dateienObj)) {
+    const n = enc.encode(name), d = typeof inhalt === 'string' ? enc.encode(inhalt) : inhalt, crc = crc32(d);
+    const lokal = new DataView(new ArrayBuffer(30));
+    lokal.setUint32(0, 0x04034b50, true); lokal.setUint16(4, 20, true); lokal.setUint16(6, 0x0800, true); lokal.setUint16(8, 0, true);
+    lokal.setUint16(10, 0, true); lokal.setUint16(12, 0x21, true); lokal.setUint32(14, crc, true); lokal.setUint32(18, d.length, true);
+    lokal.setUint32(22, d.length, true); lokal.setUint16(26, n.length, true); lokal.setUint16(28, 0, true);
+    teile.push(new Uint8Array(lokal.buffer), n, d);
+    const z = new DataView(new ArrayBuffer(46));
+    z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, 0, true);
+    z.setUint16(12, 0, true); z.setUint16(14, 0x21, true); z.setUint32(16, crc, true); z.setUint32(20, d.length, true); z.setUint32(24, d.length, true);
+    z.setUint16(28, n.length, true); z.setUint16(30, 0, true); z.setUint16(32, 0, true); z.setUint16(34, 0, true); z.setUint16(36, 0, true);
+    z.setUint32(38, 0, true); z.setUint32(42, versatz, true);
+    zentral.push(new Uint8Array(z.buffer), n);
+    versatz += 30 + n.length + d.length;
+  }
+  const zGroesse = zentral.reduce((s, x) => s + x.length, 0);
+  const ende = new DataView(new ArrayBuffer(22));
+  const anzahl = Object.keys(dateienObj).length;
+  ende.setUint32(0, 0x06054b50, true); ende.setUint16(8, anzahl, true); ende.setUint16(10, anzahl, true);
+  ende.setUint32(12, zGroesse, true); ende.setUint32(16, versatz, true);
+  return new Blob([...teile, ...zentral, new Uint8Array(ende.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+export function excelBlob(blattName, kopf, zeilen, titel) { return zip(dateien(blattName, kopf, zeilen, titel)); }
+
+export function excelHerunterladen(dateiname, blattName, kopf, zeilen, titel) {
+  const url = URL.createObjectURL(excelBlob(blattName, kopf, zeilen, titel));
+  const a = document.createElement('a');
+  a.href = url; a.download = dateiname;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}

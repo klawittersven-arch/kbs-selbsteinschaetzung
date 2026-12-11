@@ -1,0 +1,90 @@
+/* Lehrkraft-Seite (Laptop) und Druckansichten */
+body.lk { font-size: 15px; }
+.lk .seite { max-width: 1240px; }
+.lk h1 { font-size: 1.35rem; }
+.lk button, .lk .knopf { min-height: 36px; padding: 7px 12px; border-radius: 8px; }
+.oben { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linie); padding-bottom: 10px; margin-bottom: 14px; }
+.oben .titel { font-weight: 700; color: var(--blau); font-size: 1.1rem; }
+.reiter { display: flex; gap: 6px; flex-wrap: wrap; }
+.reiter button { background: var(--weiss); color: var(--text); border: 1px solid var(--linie); }
+.reiter button[aria-pressed="true"] { background: var(--blau); color: var(--weiss); border-color: var(--blau); }
+.lk select { width: auto; padding: 7px 10px; }
+.lk input[type=text], .lk input[type=number], .lk input[type=password], .lk input[type=datetime-local] { padding: 8px 10px; }
+
+table.tab { border-collapse: collapse; width: 100%; background: var(--weiss); border: 1px solid var(--linie); }
+table.tab th, table.tab td { border-bottom: 1px solid var(--linie); padding: 7px 8px; text-align: left; vertical-align: top; }
+table.tab th { background: #eef2f7; font-size: 0.85rem; color: #34465a; position: sticky; top: 0; z-index: 1; }
+table.tab td.zahl, table.tab th.zahl { text-align: center; white-space: nowrap; }
+table.tab tr.neueperson td { border-top: 2px solid #c3ceda; }
+table.tab tr.begruendung td { background: #f6f9fc; font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+table.tab tr.begruendung .begr-titel { font-weight: 700; color: #34465a; white-space: normal; }
+.pos { color: var(--rot); font-weight: 700; }
+.neg { color: var(--gruen); font-weight: 700; }
+.warn { color: var(--gelb); font-weight: 700; }
+.chip { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 0.8rem; background: #eef2f7; color: #34465a; white-space: nowrap; }
+.chip.ok { background: var(--gruen-hell); color: var(--gruen); }
+.chip.halb { background: var(--gelb-hell); color: var(--gelb); }
+
+/* Bewertungs-Zeilen */
+.bewertung { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.3fr); gap: 6px 18px; align-items: start; padding: 9px 4px; border-bottom: 1px solid var(--linie); }
+.bewertung.abweichung { background: #fff4e5; }
+.bewertung .ft { font-size: 0.95rem; }
+.bewertung .ft .id { color: var(--grau); font-size: 0.78rem; margin-right: 6px; }
+.segmente { display: flex; flex-wrap: wrap; gap: 4px; }
+.segmente button { background: var(--weiss); color: var(--text); border: 1px solid #b7c3d0; font-size: 0.85rem; padding: 4px 9px; min-height: 30px; position: relative; text-align: left; }
+.segmente button.lkwahl { background: var(--blau); color: var(--weiss); border-color: var(--blau); }
+.segmente button.suswahl { box-shadow: inset 0 0 0 2px #e08a00; }
+.segmente button.suswahl::after { content: 'SuS'; position: absolute; top: -8px; right: -4px; background: #e08a00; color: #fff; font-size: 0.62rem; border-radius: 6px; padding: 0 4px; line-height: 1.4; }
+.segmente button.nb { color: var(--grau); border-style: dashed; }
+.krit-kopf { display: flex; justify-content: space-between; align-items: baseline; background: #eef2f7; padding: 8px 10px; margin-top: 16px; border-radius: 8px; font-weight: 700; }
+.zusammen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.zusammen .karte { margin: 0; text-align: center; }
+.zusammen .wert { font-size: 1.8rem; font-weight: 700; color: var(--blau); }
+.legende { font-size: 0.82rem; color: var(--grau); display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0; }
+.legende span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.legende .l1::before { background: var(--blau); }
+.legende .l2::before { box-shadow: inset 0 0 0 2px #e08a00; background: #fff; }
+.legende .l3::before { background: #fff4e5; border: 1px solid #f0c890; }
+
+.raster2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 900px) { .raster2 { grid-template-columns: 1fr; } .bewertung { grid-template-columns: 1fr; } }
+.qr { display: inline-block; width: 150px; height: 150px; border: 1px solid var(--linie); }
+.qr svg { width: 100%; height: 100%; }
+
+/* Feedback-Balken */
+.verteilung { display: flex; height: 18px; border-radius: 5px; overflow: hidden; min-width: 220px; border: 1px solid var(--linie); }
+.verteilung > div { height: 100%; font-size: 0.7rem; color: #fff; text-align: center; line-height: 18px; overflow: hidden; }
+
+/* ---------- Druck ---------- */
+.druck body, body.druck { background: #fff; font-size: 10.5pt; }
+.blatt { background: #fff; max-width: 190mm; margin: 0 auto 24px; padding: 10mm 0; }
+.blatt h1 { font-size: 15pt; margin: 0 0 4px; color: #000; }
+.blatt h2 { font-size: 12pt; margin: 14px 0 6px; }
+.blatt table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+.blatt th, .blatt td { border: 1px solid #888; padding: 4px 6px; text-align: left; vertical-align: top; font-size: 9.5pt; }
+.blatt th { background: #e9eef4; }
+.blatt td.zahl, .blatt th.zahl { text-align: center; white-space: nowrap; }
+.blatt .rahmen { border: 1.5px solid #1d4f7a; border-radius: 6px; padding: 7px 10px; margin: 8px 0; background: #f2f6fb; }
+.blatt .linien div { border-bottom: 1px solid #999; height: 9mm; }
+.blatt tr.ab td { background: #fff1dc; }
+.blatt .leer { height: 12mm; }
+.blatt .meta { color: #444; font-size: 9.5pt; }
+.seitenumbruch { break-before: page; page-break-before: always; }
+.nur-bildschirm { margin: 16px auto; max-width: 190mm; }
+@media print {
+  .nur-bildschirm { display: none !important; }
+  .blatt { margin: 0; padding: 0; max-width: none; }
+  @page { size: A4; margin: 14mm 14mm 14mm 16mm; }
+  .blatt th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .blatt tr.ab td, .blatt .rahmen { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .blatt tr, .blatt .rahmen { break-inside: avoid; }
+}
+
+/* Nachfrage im Feedback (Gründe nach Häufigkeit) */
+tr.nachfrage td { background: #f6f8fb; border-top: 0; padding-top: 6px; padding-left: 22px; }
+.gruende { display: grid; gap: 4px; margin: 6px 0; }
+.grund { display: grid; grid-template-columns: 28px 140px 1fr; gap: 10px; align-items: center; font-size: 0.95rem; }
+.grund.null { color: #8a96a3; }
+.grund-zahl { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grund-spur { height: 10px; background: #e3e8ef; border-radius: 5px; overflow: hidden; }
+.grund-spur > span { display: block; height: 100%; background: #e07b39; }

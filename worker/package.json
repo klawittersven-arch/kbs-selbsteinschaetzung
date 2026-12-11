@@ -1,0 +1,13 @@
+{
+  "name": "kbs-selbsteinschaetzung-server",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare-Worker für die allgemeine Selbsteinschätzung der mündlichen Mitarbeit",
+  "scripts": {
+    "dev": "wrangler dev --config ../wrangler.jsonc",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

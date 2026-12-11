@@ -1,0 +1,26 @@
+// Cloudflare-Konfiguration: ein Worker liefert die Seiten (public/) aus und beantwortet /api/….
+// Das Projekt „kbs-selbsteinschaetzung“ wird im Cloudflare-Dashboard mit diesem GitHub-Repository verknüpft:
+// Jede Änderung geht nach ca. einer Minute automatisch online (siehe README).
+{
+  "$schema": "worker/node_modules/wrangler/config-schema.json",
+  "name": "kbs-selbsteinschaetzung",
+  "main": "worker/src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "VERZEICHNIS", "class_name": "Verzeichnis" },
+      { "name": "BEREICH", "class_name": "Bereich" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Verzeichnis", "Bereich"] }],
+  "vars": {
+    // Schulpasswort für alle Lehrkräfte (Groß-/Kleinschreibung egal). Bewusst einfach – jeder Bereich hat zusätzlich eine eigene PIN.
+    "SCHULPASSWORT": "KBS"
+  },
+  // Das Verwaltungs-Passwort steht NICHT hier: Es wird beim ersten Öffnen von /verwaltung/ festgelegt.
+  // Keine Protokolle bei Cloudflare speichern (enthielten sonst Namen).
+  "observability": { "enabled": false }
+}

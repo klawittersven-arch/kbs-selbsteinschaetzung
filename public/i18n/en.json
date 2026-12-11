@@ -1,0 +1,402 @@
+{
+  "name": "English",
+  "ui": {
+    "info1": "You assess how you take part in class. This is not your grade yet.",
+    "info2": "{Lehrkraft} fills in the same questionnaire about you. Then you talk together about your oral grade.",
+    "warum": "Why is this important? The final exam also has an oral part. If you speak in class, you practise for it.",
+    "regel1": "Read every question carefully.",
+    "regel2": "Answer honestly. There is no right or wrong answer.",
+    "regel3": "Think about the time since the start of the school year.",
+    "regel4": "The questionnaire takes about 12 minutes. You can take a break – your answers are saved on this phone.",
+    "ahText": "The following questions do not count for your grade. They are for your talk with {Lehrkraft}.",
+    "tempo": "Please read the question carefully.",
+    "fertigText": "You have answered all questions. You can still go back and change answers.",
+    "ergebnisText": "This number comes from your answers. It is not your grade.",
+    "eigeneFrage": "What grade would you give yourself?",
+    "warumFrage": "Why? (optional) Write here if your grade should be better or worse than your self-assessment.",
+    "danke": "Thank you! Your questionnaire has been sent.",
+    "feedbackFrage": "Would you also like to give {Lehrkraft} feedback on the lessons? Voluntary and without your name.",
+    "fbInfo1": "Here you can tell {Lehrkraft} how you experience the lessons. This feedback is voluntary.",
+    "fbInfo2": "It is anonymous: your name and the time are not saved.",
+    "fbNote": "What grade do you give {Lehrkraft} for the lessons?",
+    "fbBleiben": "This should stay the same: (optional)",
+    "fbAendern": "This should change: (optional)",
+    "fbDanke": "Thank you for your feedback!",
+    "rmTitel": "What your answers show",
+    "rmStaerken": "This is what you already do well:",
+    "rmAnsatz": "You can build on this:",
+    "rmEhrlich": "You answered honestly. That is a good first step.",
+    "rmTipps": "You can try this next:",
+    "rmWeiterSo": "Keep it up! Stay with it – and help others when they don’t understand something.",
+    "rmSchluss": "Choose one tip and try it out in the next lessons.",
+    "fbMehrere": "You can choose more than one answer.",
+    "fbWeiter": "Next",
+    "geraetHinweis": "Important: Fill in the questionnaire on one phone only and not in a private tab. Otherwise you cannot get back to your answers.",
+    "klasseWaehlen": "Tap your class.",
+    "nameEingeben": "Enter your first name.",
+    "nameHinweis": "First name + first letter of your last name, e.g. „Lena M.“. Your first name alone is enough if nobody else in your class has it.",
+    "initialNoetig": "This first name already exists in your class. Please add the first letter of your last name, e.g. „Lena M.“.",
+    "nameVergeben": "This name already exists in your class. If it is you: open the questionnaire on the phone you started on. Otherwise add the first letter of your last name.",
+    "geschlossen": "At the moment the questionnaire with {Lehrkraft} is closed."
+  },
+  "skalen": {
+    "zust": [
+      "not true at all",
+      "hardly true",
+      "partly true",
+      "mostly true",
+      "completely true"
+    ],
+    "haeuf": [
+      "almost never",
+      "rarely",
+      "sometimes",
+      "often",
+      "almost always"
+    ],
+    "stunden": [
+      "in almost no lesson",
+      "in a few lessons",
+      "in about half of the lessons",
+      "in most lessons",
+      "in almost every lesson"
+    ]
+  },
+  "fragen": {
+    "R1": "When I say my solution during the discussion of the worksheet, the teacher often has to correct it or add something.",
+    "R3": "My answers fit the question exactly.",
+    "R4": "I often talk for a long time about things that do not belong directly to the question.",
+    "T1": "Which fits you better?",
+    "T2": "The teacher asks a why-question, e.g. “Why is this important?”. What do you usually do?",
+    "T3": "A classmate gives an answer. You think the answer is not completely right. What do you usually do?",
+    "T4": "I share experiences from my work placement that fit the topic exactly.",
+    "T5": "In a case study, I can see what is important and what is not important.",
+    "T6": "The teacher asks a difficult question. The answer is not in your notes and materials. What do you usually do?",
+    "A1": "I use the technical terms that we have learned in class.",
+    "A2": "I usually answer with only one word or half a sentence.",
+    "A3": "The others understand what I mean – even if my German is not perfect.",
+    "A4": "You want to say something, but you cannot remember the technical word. What do you usually do?",
+    "A5": "The teacher often asks again because she or he does not understand what I mean.",
+    "A6": "The teacher shows this picture and asks: “What do you see in the picture?” Which answer is typical for you?",
+    "A7": "When I say something, people often say: “Louder, please!” or “Once more, please.”",
+    "A8": "I speak so loudly and clearly that even the people in the last row understand me.",
+    "AK1": "How often do you raise your hand voluntarily in one lesson (45 minutes)?",
+    "AK2": "In how many lessons do you not raise your hand at all?",
+    "AK5": "Usually I wait until the teacher calls on me.",
+    "AK6": "When I am not sure if my German is correct, I prefer to say nothing.",
+    "AK7": "When I do not understand something, I prefer not to ask.",
+    "AK8": "Which fits you better?",
+    "AK9": "At the beginning of the lesson I take part. Later I usually stop.",
+    "Z1": "When the teacher asks me what a classmate has just said, I can repeat it.",
+    "Z2": "While someone is speaking in class, I talk to my neighbour – in any language.",
+    "Z3": "In class I use my phone for private things, e.g. WhatsApp, Instagram, TikTok, videos.",
+    "Z4": "In discussions it is important to me that I am right.",
+    "Z5": "I can accept that two different answers can both be right.",
+    "P1": "In individual work with writing, I have already written something after 5 minutes.",
+    "P3": "You do not understand a task. What do you usually do?",
+    "P4": "In group work I share my ideas and take part.",
+    "K1": "Please tap “trifft kaum zu” (hardly true) for this statement.",
+    "K2": "With this question we check if you read carefully: please tap “manchmal” (sometimes).",
+    "H1": "I come to class late – in the morning or after the break.",
+    "H3": "In class I put my head on the table, turn away or slump low in my chair.",
+    "H4": "I have my notes and materials and a pen with me.",
+    "H5": "When I have been absent, I catch up on missed content by myself.",
+    "H6": "I leave the room during the lesson, e.g. to go to the toilet or to make a phone call.",
+    "H7": "I finish tasks for home (e.g. ILS) by the deadline.",
+    "R5": "My answers in class are mostly correct in terms of content.",
+    "AK10": "When the teacher asks the class a question, I often raise my hand before anyone else does.",
+    "P5": "In work phases, it takes me a long time to start the task."
+  },
+  "opt": {
+    "T1": [
+      "I prefer to say facts that are in the notes and materials.",
+      "I like to explain why something is the way it is."
+    ],
+    "T2": [
+      "I wait until someone else answers.",
+      "I read out a suitable part of my notes and materials.",
+      "I explain the answer in my own words.",
+      "I explain the answer and connect it with something we learned earlier."
+    ],
+    "T3": [
+      "I say nothing.",
+      "I tell my neighbour quietly.",
+      "I call out immediately.",
+      "I raise my hand and add to the answer.",
+      "I raise my hand and calmly explain why I see it differently."
+    ],
+    "T6": [
+      "I wait until someone else answers.",
+      "I say that I do not know.",
+      "I think and say an idea, even if I am not sure.",
+      "I think, suggest a solution and give reasons for it."
+    ],
+    "A4": [
+      "Then I prefer to say nothing.",
+      "I say it in my language to my neighbour.",
+      "I describe it in simple words.",
+      "I describe it and ask for the technical word."
+    ],
+    "A6": [
+      "“A woman.” (two words)",
+      "“An old woman at the window.” (half a sentence)",
+      "“In the picture, an older woman is sitting at the window.” (whole sentence)",
+      "“In the picture, an older woman is sitting alone in her room in a care home. I think she is lonely because nobody visits her.” (whole sentences with a reason)"
+    ],
+    "AK1": [
+      "0 times",
+      "once",
+      "2 to 3 times",
+      "4 to 5 times",
+      "more than 5 times"
+    ],
+    "AK8": [
+      "I prefer to give short answers that I am sure about.",
+      "I also say something when I am not sure yet."
+    ],
+    "P3": [
+      "I wait until we discuss the task.",
+      "I do something else.",
+      "I read the task again and start.",
+      "I ask my neighbour.",
+      "I ask the teacher."
+    ]
+  },
+  "extra": {
+    "P4": "We have not had any group work.",
+    "H5": "I have not been absent.",
+    "H7": "We didn’t have any tasks for home."
+  },
+  "glossar": {
+    "freiwillig": "voluntarily: you raise your hand yourself. Nobody asked you.",
+    "Besprechung": "discussion: we talk about the solutions together.",
+    "Einzelarbeit": "individual work: you work alone on a task.",
+    "Gruppenarbeit": "group work: you work together with others on a task.",
+    "Fachbegriff": "technical term: a word from the subject that you learn in class.",
+    "Praxis": "work placement: your work at the training company.",
+    "ergänzen": "to add: to say something that is still missing.",
+    "Diskussion": "discussion: several people say their opinion and their reasons.",
+    "akzeptieren": "to accept: to let something count, even if you see it differently.",
+    "Fallbeispiel": "case study: a story about a person that we learn from in class.",
+    "Selbsteinschätzung": "self-assessment: you say yourself how well you do something.",
+    "Äußerung": "remark: something that someone says.",
+    "bevorzugen": "to favour: to treat someone better than others.",
+    "Tempo": "pace: how fast the lesson moves on.",
+    "unruhig": "restless: noisy, many people talk or move around.",
+    "Unterlagen": "notes and materials: worksheets, exercise books, books and notes from class",
+    "Arbeitsphase": "work phase: time in class when you work on a task alone or in a group"
+  },
+  "fb": {
+    "F1": "{Lehrkraft} explains tasks so that I know what to do.",
+    "F2": "I often do not know what to do in a task.",
+    "F3": "{Lehrkraft} treats everyone fairly.",
+    "F4": "{Lehrkraft} favours some students.",
+    "F5": "I have felt hurt or insulted by something {Lehrkraft} said.",
+    "F6": "I dare to ask questions in class.",
+    "F7": "For me, the pace of the lessons is …",
+    "F8": "The materials (e.g. worksheets, texts) are easy to understand language-wise.",
+    "F12": "The class is often so restless that I find it hard to concentrate.",
+    "F13": "{Lehrkraft} stays calm when there is an argument or unrest.",
+    "F14": "I know how my oral grade is decided.",
+    "F15": "Please tap “teils, teils” (partly true) here.",
+    "F16": "I learn a lot in {Lehrkraft}’s lessons."
+  },
+  "fbopt": {
+    "F5": [
+      "never",
+      "once",
+      "several times",
+      "often"
+    ],
+    "F7": [
+      "much too slow",
+      "a bit too slow",
+      "just right",
+      "a bit too fast",
+      "much too fast"
+    ]
+  },
+  "fbextra": {},
+  "rm": {
+    "R_genau": {
+      "staerke": "Your answers fit the question exactly.",
+      "tipp": "Listen carefully to what is asked and answer exactly that. Short and correct is better than long."
+    },
+    "T_warum": {
+      "staerke": "You also explain why something is the way it is – not only what is in the notes and materials.",
+      "tipp": "Don’t just say facts. Explain in your own words why something is the way it is. An idea is better than nothing."
+    },
+    "T_ergaenzen": {
+      "staerke": "When an answer is not quite right, you raise your hand and add to it.",
+      "tipp": "An answer is not quite right? Raise your hand and add to it – instead of saying nothing or calling out."
+    },
+    "T_praxis": {
+      "staerke": "You share fitting experiences from your work placement and see what is important in a case.",
+      "tipp": "Talk about your work placement when it fits the topic, for example: „Ich habe in der Praxis erlebt, dass …“ (In my placement I experienced that …)"
+    },
+    "A_fach": {
+      "staerke": "You use technical terms. And when a word is missing, you describe it.",
+      "tipp": "Use the technical terms from class. If a word is missing, describe it in simple words."
+    },
+    "A_saetze": {
+      "staerke": "You answer in whole sentences.",
+      "tipp": "Answer in whole sentences. Not just „Eine Frau.“, but: „Auf dem Bild sitzt eine ältere Frau am Fenster.“ (In the picture, an older woman is sitting at the window.)"
+    },
+    "A_klar": {
+      "staerke": "The others understand well what you mean.",
+      "tipp": "Think briefly before you speak: What is my most important sentence? Say it short and clear."
+    },
+    "A_laut": {
+      "staerke": "You speak loudly and clearly.",
+      "tipp": "Speak loudly and clearly – so that the last row can understand you too. Look at the class while you speak."
+    },
+    "AK_melden": {
+      "staerke": "You raise your hand on your own and say your solutions.",
+      "tipp": "Make a plan: In every lesson I raise my hand on my own at least twice – for example when we discuss tasks."
+    },
+    "AK_dranbleiben": {
+      "staerke": "You take part until the end of the lesson.",
+      "tipp": "Stay with it until the end of the lesson. Raise your hand in the second half too."
+    },
+    "AK_mut": {
+      "staerke": "You dare to say something even when you are not completely sure.",
+      "tipp": "Be brave: Say your idea even when you are not completely sure or your German is not perfect. Mistakes are part of learning."
+    },
+    "AK_fragen": {
+      "staerke": "You ask when you don’t understand something.",
+      "tipp": "Ask when you don’t understand something. Others often have the same question."
+    },
+    "Z_zuhoeren": {
+      "staerke": "You listen when others are speaking.",
+      "tipp": "Listen when others are speaking – without side conversations. Then you can build well on their answers."
+    },
+    "Z_handy": {
+      "staerke": "You don’t let your phone distract you in class.",
+      "tipp": "Put your phone away in class – unless we are working with it."
+    },
+    "Z_offen": {
+      "staerke": "You accept other opinions.",
+      "tipp": "In discussions, listen to the other opinions. Often two answers can be right."
+    },
+    "P_schreiben": {
+      "staerke": "In individual work, you write down your solutions yourself.",
+      "tipp": "In individual work, write down your own solution – even if it is not perfect yet. In the discussion you will see what you can already do."
+    },
+    "P_anfangen": {
+      "staerke": "In work phases you start quickly – and when you don’t understand a task, you ask.",
+      "tipp": "Start right away in work phases. You don’t understand a task? Read it again – or ask."
+    },
+    "P_gruppe": {
+      "staerke": "In group work, you share your ideas.",
+      "tipp": "Share your ideas in group work. Your group needs you."
+    },
+    "R_richtig": {
+      "staerke": "Your answers are mostly correct in terms of content.",
+      "tipp": "Look at your notes from the last lessons for 10 minutes before class. Then your answers will be correct more often."
+    }
+  },
+  "fbnach": {
+    "F6n": {
+      "text": "What stops you from asking questions in class?",
+      "opt": [
+        "I am afraid that the class will laugh at me or talk badly about me.",
+        "I am afraid of how {Lehrkraft} will react (e.g. annoyed or unfriendly).",
+        "I don't want to show that I have not understood something.",
+        "It is hard for me to say the question in German.",
+        "I often don't know exactly what to ask.",
+        "It is too loud, or there is no good moment.",
+        "I prefer to ask my classmates.",
+        "Most of the time I have no questions."
+      ],
+      "frei": "Other reason (optional):"
+    },
+    "F5n": {
+      "text": "In what situation was that?",
+      "opt": [
+        "I was criticised in front of the class, and I felt embarrassed.",
+        "The tone was unfriendly or too loud.",
+        "It was about my performance (e.g. an answer or a grade).",
+        "It was about my language or my German.",
+        "It was about my origin, my religion or my appearance.",
+        "It was a joke or irony that I did not find funny.",
+        "I was told off (e.g. for being late or for my phone) and found it unfair."
+      ],
+      "frei": "What happened? What hurt you? What would have helped? (optional)"
+    },
+    "F2n": {
+      "text": "What is usually the reason when you don't know what to do in a task?",
+      "opt": [
+        "The task is worded in a difficult way.",
+        "{Lehrkraft} explains the task too fast.",
+        "There are too many parts of the task at once.",
+        "I don't understand the technical terms.",
+        "It is too loud, and I can't hear the explanation well.",
+        "I don't dare to ask.",
+        "I was distracted (e.g. phone or chatting)."
+      ],
+      "frei": "Other reason (optional):"
+    },
+    "F3n": {
+      "text": "In what way do you find it unfair?",
+      "opt": [
+        "Who gets to answer in class.",
+        "Grades and assessments.",
+        "Rules are not the same for everyone (e.g. being late, phone, eating).",
+        "Who gets help or attention.",
+        "{Lehrkraft} talks to some people in a friendlier way than to others."
+      ],
+      "frei": "What exactly? (optional)"
+    },
+    "F7l": {
+      "text": "When is it too slow for you?",
+      "opt": [
+        "When {Lehrkraft} explains something.",
+        "In work phases (alone or in a group).",
+        "When we discuss the tasks.",
+        "During discussions."
+      ],
+      "frei": "Other (optional):"
+    },
+    "F7s": {
+      "text": "When is it too fast for you?",
+      "opt": [
+        "When {Lehrkraft} explains something.",
+        "In work phases (alone or in a group).",
+        "When we discuss the tasks.",
+        "During discussions."
+      ],
+      "frei": "Other (optional):"
+    },
+    "F8n": {
+      "text": "What is difficult about the materials?",
+      "opt": [
+        "The technical terms.",
+        "The long sentences.",
+        "The task instructions.",
+        "There is too much text.",
+        "There is too little space to write."
+      ],
+      "frei": "Other (optional):"
+    },
+    "F12n": {
+      "text": "What bothers you the most?",
+      "opt": [
+        "Side conversations.",
+        "Phones.",
+        "Arriving late or people going in and out during the lesson.",
+        "Eating in class.",
+        "Loud laughing or jokes."
+      ],
+      "frei": "Other (optional):"
+    },
+    "F12p": {
+      "text": "When is it the most restless?",
+      "opt": [
+        "At the start of the lesson.",
+        "In work phases.",
+        "During the discussion.",
+        "At the end of the lesson."
+      ]
+    }
+  }
+}

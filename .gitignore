@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+tests/ausgabe/
+*.log
+# Klassenlisten gehören NIE in dieses Repository
+klassenliste*
+*.csv
+
+anleitung/anleitung.html
