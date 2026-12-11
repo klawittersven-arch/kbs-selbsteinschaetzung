@@ -91,7 +91,8 @@ function gespraechsbogen(p, d) {
     el('div', { class: 'gb-begr' }, el('div', { class: 'gb-l' }, 'Begründung der Person zur eigenen Note'),
       el('div', { class: 'gb-text' + (begr ? '' : ' leer') }, begr || '– keine Begründung –')),
     items.length ? el('div', { class: 'gb-items' }, spalte('staerke', '▲ Stärken laut Bogen'), spalte('anlass', '▼ Darüber sprechen')) : null,
-    el('div', { class: 'gb-notizen' }, el('div', { class: 'gb-l' }, 'Notizen zum Gespräch'), el('div', { class: 'gb-linie' })),
+    // Notizlinien als einfache Striche (kein Farbverlauf – den stellen manche PDF-Vorschauen farbig dar); was nicht passt, wird abgeschnitten
+    el('div', { class: 'gb-notizen' }, el('div', { class: 'gb-l' }, 'Notizen zum Gespräch'), el('div', { class: 'gb-linien' }, ...Array.from({ length: 14 }, () => el('div', { class: 'gb-linie' })))),
     el('div', { class: 'gb-fuss' },
       el('div', { class: 'gb-feld gross' }, el('span', {}, 'Mündliche Note:'), el('span', { class: 'gb-schreib' })),
       el('div', { class: 'gb-feld' }, el('span', {}, 'Datum:'), el('span', { class: 'gb-schreib' }))));
