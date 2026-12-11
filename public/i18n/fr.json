@@ -2,7 +2,7 @@
   "name": "Français",
   "ui": {
     "info1": "Vous évaluez votre participation en cours. Ce n’est pas encore votre note.",
-    "info2": "{Lehrkraft} remplit le même questionnaire sur vous. Ensuite, vous parlez ensemble de votre note orale.",
+    "info2": "Ensuite, vous parlez de votre note orale avec {Lehrkraft}.",
     "warum": "Pourquoi est-ce important ? L’examen final a aussi une partie orale. Si vous parlez en cours, vous vous entraînez pour cela.",
     "regel1": "Lisez bien chaque question.",
     "regel2": "Répondez honnêtement. Il n’y a pas de bonne ou de mauvaise réponse.",

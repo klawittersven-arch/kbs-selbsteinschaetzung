@@ -1,17 +1,17 @@
-/* Durable Object „Bereich“: alles einer Lehrkraft – ihre Klassen, die Bögen ihrer SuS, ihre eigenen Einschätzungen
- * und die anonymen Rückmeldungen an sie. Jede Lehrkraft hat ein eigenes Objekt (idFromName('bereich:' + id)),
+/* Durable Object „Bereich“: alles einer Lehrkraft – ihre Klassen, die Bögen ihrer SuS und die anonymen
+ * Rückmeldungen an sie (die Lehrkraft füllt selbst keinen Bogen aus). Jede Lehrkraft hat ein eigenes Objekt (idFromName('bereich:' + id)),
  * deshalb sieht keine Lehrkraft die Daten einer anderen.
  *
  * Schlüssel:  einst → { profil, klassen, annahme, arbeitshaltung, gewichte, runde, zuletzt }
  *             p:<pid> → Person { pid, klasse, name, vonLk, geraet, erstellt }   tok:<token> → pid
- *             b:<pid> → Bogen der Person   lk:<pid> → Einschätzung der Lehrkraft
+ *             b:<pid> → Bogen der Person
  *             fb:<klasseId> → Summen der Rückmeldungen   fbg:<klasseId>:<prüfwert> → „dieses Handy hat schon gesendet“
  * SuS-Daten werden gelöscht, wenn der Bereich etwa 6 Monate nicht genutzt wurde (Alarm), die Einstellungen bleiben.
  */
 import { DurableObject } from 'cloudflare:workers';
 import {
-  FRAGEN, NOTEN_FRAGEN, ARBEITSHALTUNG, FEEDBACK, KRITERIEN, GEWICHTE_STANDARD,
-  frage, antwortGueltig, auswerten, auffaelligkeiten, feedbackGueltig, nachfrageGueltig, nachfragen, punkte, rueckmeldung
+  FRAGEN, ARBEITSHALTUNG, FEEDBACK, KRITERIEN, GEWICHTE_STANDARD,
+  frage, antwortGueltig, auswerten, auffaelligkeiten, feedbackGueltig, nachfrageGueltig, nachfragen, rueckmeldung
 } from './katalog.js';
 import {
   zufall, TOKEN_ZEICHEN, TOKEN_MUSTER, ID_MUSTER, GERAET_MUSTER, KLASSE_MUSTER, NAME_MUSTER, noteLesen, text,
@@ -67,9 +67,9 @@ export class Bereich extends DurableObject {
   async alleSchluessel(praefix) { return [...(await this.s.list({ prefix: praefix })).keys()]; }
   async loeschen(keys) { for (let i = 0; i < keys.length; i += 100) await this.s.delete(keys.slice(i, i + 100)); }
 
-  // Alle SuS-Daten weg (Personen, Bögen, Einschätzungen, Anmeldungen, Rückmeldungen) – Einstellungen und Klassen bleiben
+  // Alle SuS-Daten weg (Personen, Bögen, Anmeldungen, Rückmeldungen) – Einstellungen und Klassen bleiben
   async susDatenLoeschen() {
-    for (const p of ['p:', 'b:', 'lk:', 'tok:', 'fb:', 'fbg:']) await this.loeschen(await this.alleSchluessel(p));
+    for (const p of ['p:', 'b:', 'tok:', 'fb:', 'fbg:']) await this.loeschen(await this.alleSchluessel(p));
   }
 
   async personen() { return [...(await this.s.list({ prefix: 'p:' })).values()]; }
@@ -262,10 +262,9 @@ export class Bereich extends DurableObject {
     await this.s.delete('tok:' + token);
     const andere = [...(await this.s.list({ prefix: 'tok:' })).values()].includes(z.person.pid);
     if (andere) return { ok: true };
-    // Von der Lehrkraft eingetragene Personen bleiben (wieder frei zum Übernehmen); selbst angelegte verschwinden,
-    // solange die Lehrkraft noch nichts für sie eingetragen hat
+    // Von der Lehrkraft eingetragene Personen bleiben (wieder frei zum Übernehmen); selbst angelegte verschwinden
     if (z.person.vonLk) await this.s.put('p:' + z.person.pid, { ...z.person, geraet: false });
-    else if (!(await this.s.get('lk:' + z.person.pid))) await this.s.delete(['p:' + z.person.pid, 'b:' + z.person.pid]);
+    else await this.s.delete(['p:' + z.person.pid, 'b:' + z.person.pid]);
     return { ok: true };
   }
 
@@ -331,26 +330,20 @@ export class Bereich extends DurableObject {
     const personen = [];
     for (const p of await this.personen()) {
       const b = (await this.s.get('b:' + p.pid)) || BOGEN_LEER();
-      const lk = (await this.s.get('lk:' + p.pid)) || { antworten: {}, ah: { antworten: {} } };
       personen.push({
         pid: p.pid, name: p.name, klasse: p.klasse, vonLk: !!p.vonLk, geraet: !!p.geraet,
         ...this.zusammenfassung(b), begruendung: b.begruendung || '',
         warnungen: b.status !== 'neu' ? auffaelligkeiten(b.antworten, b.zuSchnell).length : 0,
-        ahFertig: !!b.ah.fertig,
-        lehrkraft: Object.keys(lk.antworten).length ? auswerten(lk.antworten, e.gewichte).note : null,
-        lkBeantwortet: NOTEN_FRAGEN.filter((f) => lk.antworten[f.id] !== undefined).length
+        ahFertig: !!b.ah.fertig
       });
     }
     personen.sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    return { ok: true, einst: e, personen, gesamtFragen: NOTEN_FRAGEN.length };
+    return { ok: true, einst: e, personen };
   }
 
   async personVoll(p, e) {
     const b = (await this.s.get('b:' + p.pid)) || BOGEN_LEER();
-    const lk = (await this.s.get('lk:' + p.pid)) || { antworten: {}, ah: { antworten: {} } };
     const klasse = e.klassen.find((k) => k.id === p.klasse);
-    const pkt = {};
-    for (const f of NOTEN_FRAGEN) pkt[f.id] = { sus: punkte(f, b.antworten[f.id]), lk: punkte(f, lk.antworten[f.id]) };
     const begonnen = b.status !== 'neu';
     return {
       pid: p.pid, name: p.name, klasse: klasse ? klasse.name : '', klasseId: p.klasse, vonLk: !!p.vonLk, geraet: !!p.geraet,
@@ -358,10 +351,7 @@ export class Bereich extends DurableObject {
         rueckmeldung: b.status !== 'offen' ? rueckmeldung(b.antworten, e.gewichte) : null,
         begruendung: b.begruendung || '', auswertung: auswerten(b.antworten, e.gewichte),
         warnungen: auffaelligkeiten(b.antworten, b.zuSchnell), beantwortet: FRAGEN.filter((f) => b.antworten[f.id] !== undefined).length } : null,
-      lk: Object.keys(lk.antworten).length ? { antworten: lk.antworten, auswertung: auswerten(lk.antworten, e.gewichte) } : null,
-      lkAntworten: lk.antworten,
-      punkte: pkt,
-      ah: { sus: b.ah.antworten || {}, susFertig: !!b.ah.fertig, lk: (lk.ah && lk.ah.antworten) || {} }
+      ah: { sus: b.ah.antworten || {}, susFertig: !!b.ah.fertig }
     };
   }
 
@@ -388,8 +378,7 @@ export class Bereich extends DurableObject {
       const v = await this.personVoll(p, e);
       aus.push({ klasse: v.klasse, name: v.name, status: v.sus ? v.sus.status : 'neu', selbst: v.sus ? v.sus.selbst : null,
         eigene: v.sus ? v.sus.eigene : null, begruendung: v.sus ? v.sus.begruendung : '',
-        lehrkraft: v.lk ? v.lk.auswertung.note : null, warnungen: v.sus ? v.sus.warnungen.length : 0,
-        kriterienSus: v.sus ? v.sus.auswertung.kriterienNoten : null, kriterienLk: v.lk ? v.lk.auswertung.kriterienNoten : null });
+        warnungen: v.sus ? v.sus.warnungen.length : 0, kriterien: v.sus ? v.sus.auswertung.kriterienNoten : null });
     }
     aus.sort((a, b) => (a.klasse + '|' + a.name).localeCompare(b.klasse + '|' + b.name, 'de'));
     return { ok: true, runde: e.runde.name, ...this.profilFuerSus(e), kriterien: KRITERIEN, personen: aus };
@@ -442,13 +431,14 @@ export class Bereich extends DurableObject {
   }
 
   async personEntfernen(pid) {
-    await this.s.delete(['p:' + pid, 'b:' + pid, 'lk:' + pid]);
+    await this.s.delete(['p:' + pid, 'b:' + pid]);
     const weg = [];
     for (const [k, v] of await this.s.list({ prefix: 'tok:' })) if (v === pid) weg.push(k);
     await this.loeschen(weg);
   }
 
-  // Person von Hand eintragen (z. B. wer den Bogen nicht ausgefüllt hat) – sie kann ihn später am Handy übernehmen
+  // Person von Hand eintragen (z. B. wer den Bogen nicht ausgefüllt hat – damit sie im Gesprächsbogen-Ausdruck dabei ist);
+  // meldet sie sich später mit genau diesem Namen am Handy an, übernimmt sie den Eintrag
   async lkPersonNeu(klasseId, name) {
     const e = await this.einst();
     const klasse = e.klassen.find((k) => k.id === klasseId);
@@ -485,31 +475,6 @@ export class Bereich extends DurableObject {
     if (!ID_MUSTER.test(String(pid || ''))) return { ok: false, grund: 'ungueltig' };
     await this.personEntfernen(pid);
     return { ok: true };
-  }
-
-  async lkBewerten(b) {
-    const pid = String(b.pid || '');
-    const p = ID_MUSTER.test(pid) ? await this.s.get('p:' + pid) : null;
-    if (!p) return { ok: false, grund: 'unbekannt' };
-    const schl = 'lk:' + pid;
-    const lk = (await this.s.get(schl)) || { antworten: {}, ah: { antworten: {} } };
-    for (const [id, wert] of Object.entries(b.antworten || {})) {
-      const f = frage(id);
-      if (!f || f.krit === 'K' || f.krit === 'H') return { ok: false, grund: 'ungueltig', frage: id };
-      if (wert === null) { delete lk.antworten[id]; continue; }
-      if (!antwortGueltig(f, wert, 'lk')) return { ok: false, grund: 'ungueltig', frage: id };
-      lk.antworten[id] = wert;
-    }
-    for (const [id, wert] of Object.entries(b.ah || {})) {
-      const f = frage(id);
-      if (!f || f.krit !== 'H') return { ok: false, grund: 'ungueltig', frage: id };
-      if (wert === null) { delete lk.ah.antworten[id]; continue; }
-      if (!antwortGueltig(f, wert, 'lk')) return { ok: false, grund: 'ungueltig', frage: id };
-      lk.ah.antworten[id] = wert;
-    }
-    await this.s.put(schl, lk);
-    await this.genutzt();
-    return { ok: true, person: await this.personVoll(p, await this.einst()) };
   }
 
   // Bogen wieder öffnen (z. B. nach einem Gespräch): Antworten bleiben, Ergebnis und eigene Note werden zurückgesetzt

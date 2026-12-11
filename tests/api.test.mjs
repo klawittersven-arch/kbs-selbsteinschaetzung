@@ -84,15 +84,14 @@ try {
   assert.ok((await sus('abschicken', { eigene: '2,5', begruendung: 'Ich melde mich oft.' })).ok); ok('eigene Note abgeschickt');
   assert.equal((await sus('neu', {})).status, 409); ok('nach Antworten kein Neu-Anmelden');
 
-  /* ---------- Lehrkraft: Übersicht, bewerten, Person eintragen ---------- */
+  /* ---------- Lehrkraft: Übersicht, Antworten ansehen, Person eintragen ---------- */
   alles = await lk('alles');
   const pl = alles.personen.find((p) => p.name === 'Lena');
-  assert.equal(pl.status, 'abgeschickt'); assert.equal(pl.eigene, 2.5); assert.equal(pl.begruendung, 'Ich melde mich oft.'); ok('Übersicht zeigt Stand, Note, Begründung');
+  assert.equal(pl.status, 'abgeschickt'); assert.equal(pl.eigene, 2.5); assert.equal(pl.selbst, ab.selbst); assert.equal(pl.begruendung, 'Ich melde mich oft.'); ok('Übersicht zeigt Stand, beide Noten, Begründung');
   assert.equal((await lk('alles', null, mitToken(m3.token))).personen.length, 0); ok('andere Lehrkraft sieht keine fremden SuS');
-  const bew = await lk('bewerten', { pid: pl.pid, antworten: { R1: 1, AK1: 'nb' }, ah: { H1: 0 } });
-  assert.ok(bew.person.lk); assert.equal(bew.person.lkAntworten.AK1, 'nb'); ok('Lehrkraft bewertet');
-  assert.equal((await lk('bewerten', { pid: pl.pid, antworten: { K1: 1 } })).status, 400); ok('Kontrollfragen nicht bewertbar');
-  const pers = await lk('person?pid=' + pl.pid); assert.ok(pers.person.sus.auswertung.note); assert.ok(pers.person.punkte.R1); ok('Person-Ansicht');
+  assert.equal((await lk('bewerten', { pid: pl.pid, antworten: { R1: 1 } })).status, 404); ok('Lehrkraft-Bogen gibt es nicht mehr');
+  const pers = await lk('person?pid=' + pl.pid); assert.ok(pers.person.sus.auswertung.note); assert.ok(!('lk' in pers.person)); ok('Person-Ansicht (nur Antworten der Person)');
+  const kv = await lk('klasse-voll?klasse=' + k1); assert.ok(kv.personen.length >= 2); assert.equal(kv.lehrkraft, 'Frau Haffner'); assert.ok(kv.runde); ok('Daten für Gesprächsbögen');
   assert.ok((await lk('freigeben', { pid: pl.pid })).ok); ich = await sus('ich'); assert.equal(ich.bogen.status, 'offen'); ok('Bogen wieder freigegeben');
 
   const tom = await lk('person-neu', { klasse: k1, name: 'Tom K.' }); assert.ok(tom.pid); ok('Person von Hand eingetragen');
@@ -135,7 +134,7 @@ try {
   assert.ok((await lk('einstellungen', { annahme: true })).ok);
 
   /* ---------- Export ---------- */
-  const ex = await lk('export'); assert.ok(ex.personen.length >= 3); assert.ok(ex.personen.every((p) => p.klasse)); ok('Export-Daten');
+  const ex = await lk('export'); assert.ok(ex.personen.length >= 3); assert.ok(ex.personen.every((p) => p.klasse && !('lehrkraft' in p))); ok('Export-Daten');
 
   /* ---------- Klassen ändern ---------- */
   const kl = await lk('klassen', { klassen: [{ id: k1, name: '3BFP1/1' }, { name: '3BFP1/3' }] });

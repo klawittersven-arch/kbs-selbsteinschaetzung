@@ -1,8 +1,9 @@
 # Selbsteinschätzung mündliche Mitarbeit – allgemeine Fassung für alle Lehrkräfte
 
-Webanwendung für die Karoline-Breitinger-Schule: Die SuS schätzen ihre mündliche Mitarbeit am Handy selbst ein, die
-Lehrkraft füllt denselben Bogen für jede Person aus, ein Gesprächsbogen stellt beides gegenüber. Dazu gibt es eine
-anonyme Rückmeldung der SuS an die Lehrkraft.
+Webanwendung für die Karoline-Breitinger-Schule: Die SuS schätzen ihre mündliche Mitarbeit am Handy selbst ein und geben
+sich eine eigene Note mit Begründung. Die Lehrkraft füllt selbst keinen Bogen aus: Sie druckt je Person einen
+Gesprächsbogen (halbe Seite, zwei pro A4-Seite) mit Note aus dem Bogen, eigener Note, Begründung und einer Linie für die
+mündliche Note. Dazu gibt es eine anonyme Rückmeldung der SuS an die Lehrkraft.
 
 Jede Lehrkraft legt sich selbst einen eigenen Bereich an (Schulpasswort + eigene PIN) und bekommt einen eigenen Link
 für ihre SuS (z. B. `/haffner`). Keine Lehrkraft sieht die Daten einer anderen.
@@ -45,8 +46,8 @@ speichern → nach ca. 1 Minute gilt das neue. Es steht absichtlich nicht in der
 ## Im Alltag
 
 - **Lehrkräfte** legen ihren Bereich selbst an: `/lehrkraft/` → Schulpasswort → „Eigenen Bereich anlegen“ (Anrede,
-  Name, Adresse, 4-stellige PIN, Klassen). Danach: Handzettel je Klasse drucken („Für die SuS“), eigene Einschätzung
-  eintragen („Übersicht“ → „Öffnen / bewerten“), Gesprächsbogen drucken, Excel herunterladen, Rückmeldungen lesen.
+  Name, Adresse, 4-stellige PIN, Klassen). Danach: Handzettel je Klasse drucken („Für die SuS“), Übersicht ansehen
+  („Antworten ansehen“ je Person), Gesprächsbögen drucken, Excel herunterladen, Rückmeldungen lesen.
 - **SuS**: Klasse antippen → Vorname eintragen. Der Vorname allein reicht; gibt es ihn in der Klasse schon, muss der
   Anfangsbuchstabe des Nachnamens dazu. Keine PIN – der Bogen bleibt auf dem Handy (localStorage) angemeldet.
   Gleiche Vornamen sind in der Übersicht markiert (⚠), überzählige Einträge kann die Lehrkraft löschen.
@@ -93,10 +94,10 @@ node tests/nachbau.mjs     # lokaler Server auf http://127.0.0.1:8787 (Schulpass
 ## Aufbau
 
 - `public/` – Seiten: Startseite `index.html`, SuS `sus.html` (für `/<adresse>` und `/test`), Rückmeldung
-  `rueckmeldung.html`, `lehrkraft/` (mit `druck.html` für Gesprächsbogen, Ergebnisblatt, Handzettel), `verwaltung/`,
+  `rueckmeldung.html`, `lehrkraft/` (mit `druck.html` für Gesprächsbogen und Handzettel), `verwaltung/`,
   `js/`, `css/`, `i18n/`, `img/` (Einstiegsbild für Frage A6, mit ChatGPT erstellt)
 - `worker/src/index.js` – Worker: liefert für `/<adresse>` die SuS-Seite aus und verteilt `/api/…`
 - `worker/src/verzeichnis.js` – Durable Object „Verzeichnis“: Lehrkräfte, PINs, Anmeldungen, Verwaltung
-- `worker/src/bereich.js` – Durable Object „Bereich“ (eins je Lehrkraft): Klassen, Bögen, Einschätzungen, Rückmeldungen
+- `worker/src/bereich.js` – Durable Object „Bereich“ (eins je Lehrkraft): Klassen, Bögen, Rückmeldungen
 - `worker/src/katalog.js` – alle Fragen, Punkte, Auswertung · `worker/src/hilfen.js` – kleine Hilfen
 - `wrangler.jsonc` – Cloudflare-Konfiguration

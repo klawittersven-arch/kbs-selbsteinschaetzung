@@ -16,7 +16,7 @@ const SPRACHEN = ['en', 'fr'];
 const T = {
   titel: 'Selbsteinschätzung: Ihre mündliche Mitarbeit',
   info1: 'Sie schätzen ein, wie Sie im Unterricht mitarbeiten. Das ist noch nicht Ihre Note.',
-  info2: '{Lehrkraft} füllt den gleichen Bogen für Sie aus. Danach sprechen Sie zusammen über Ihre mündliche Note.',
+  info2: 'Danach sprechen Sie mit {LehrkraftDativ} über Ihre mündliche Note.',
   warum: 'Warum ist das wichtig? Im Examen gibt es auch eine mündliche Prüfung. Wer im Unterricht spricht, übt dafür.',
   regel1: 'Lesen Sie jede Frage genau.',
   regel2: 'Antworten Sie ehrlich. Es gibt keine richtige oder falsche Antwort.',

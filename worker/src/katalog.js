@@ -441,10 +441,12 @@ export function auffaelligkeiten(antworten, zuSchnell = 0) {
 
 /* ---------- Fassung für die Handys (ohne Punkte, ohne Polung) ---------- */
 
-const ohnePunkte = (f, rolle) => {
-  const aus = { id: f.id, krit: f.krit === 'K' ? 'K' : (f.krit === 'H' ? 'H' : 'N'), typ: f.typ, text: rolle === 'lk' ? f.lk : f.sus };
-  if (f.opt) aus.opt = f.opt.map((o) => (rolle === 'lk' ? o.lk : o.sus));
-  if (f.extra) aus.extra = rolle === 'lk' ? f.extra.lk : f.extra.sus;
+// Die Lehrkraft sieht die Fragen so, wie die SuS sie gesehen haben (sie füllt selbst keinen Bogen aus –
+// die „lk“-Texte im Katalog werden zurzeit nicht verwendet).
+const ohnePunkte = (f) => {
+  const aus = { id: f.id, krit: f.krit === 'K' ? 'K' : (f.krit === 'H' ? 'H' : 'N'), typ: f.typ, text: f.sus };
+  if (f.opt) aus.opt = f.opt.map((o) => o.sus);
+  if (f.extra) aus.extra = f.extra.sus;
   if (f.bild) { aus.bild = f.bild; aus.bildText = f.bildText || ''; }
   return aus;
 };
@@ -551,14 +553,14 @@ export function rueckmeldung(antworten, gewichte = GEWICHTE_STANDARD) {
 
 export function katalogFuerClient(rolle = 'sus') {
   const fragen = (rolle === 'lk' ? NOTEN_FRAGEN : FRAGEN).map((f) => {
-    const o = ohnePunkte(f, rolle);
+    const o = ohnePunkte(f);
     if (rolle === 'lk') o.krit = f.krit; // die Lehrkraft-Seite gruppiert nach Kriterium
     return o;
   });
   const aus = {
     skalen: SKALEN,
     fragen,
-    arbeitshaltung: ARBEITSHALTUNG.map((f) => (rolle === 'lk' ? { ...ohnePunkte(f, 'lk'), gut: f.gut } : ohnePunkte(f, 'sus'))),
+    arbeitshaltung: ARBEITSHALTUNG.map((f) => (rolle === 'lk' ? { ...ohnePunkte(f), gut: f.gut } : ohnePunkte(f))),
     glossar: GLOSSAR,
     rueckmeldung: Object.fromEntries(RUECKMELDUNG.map((g) => [g.id, { staerke: g.staerke, tipp: g.tipp }]))
   };

@@ -3,7 +3,7 @@
  * - Die Seiten (public/) liefert Cloudflare direkt aus. Adressen ohne Datei (z. B. /haffner) landen hier und
  *   bekommen die SuS-Seite – so hat jede Lehrkraft ihren eigenen Link.
  * - Verzeichnis (ein Objekt): Lehrkräfte, PIN-Prüfwerte, Anmeldungen, Verwaltungs-Passwort.
- * - Bereich (ein Objekt je Lehrkraft): Klassen, Bögen, Einschätzungen, Rückmeldungen dieser Lehrkraft.
+ * - Bereich (ein Objekt je Lehrkraft): Klassen, Bögen und Rückmeldungen dieser Lehrkraft.
  * - Punkte und Polung der Fragen kennt nur der Server (katalog.js); die Handys bekommen eine Fassung ohne.
  * - Testansicht (/test): rechnet nur, speichert nichts.
  */
@@ -164,7 +164,6 @@ export default {
         if (r === 'person-neu') return mitStatus(await d.lkPersonNeu(String(b.klasse || ''), String(b.name || '')));
         if (r === 'person-aendern') return mitStatus(await d.lkPersonAendern(String(b.pid || ''), b));
         if (r === 'person-loeschen') return mitStatus(await d.lkPersonLoeschen(String(b.pid || '')));
-        if (r === 'bewerten') return mitStatus(await d.lkBewerten(b));
         if (r === 'freigeben') return mitStatus(await d.lkFreigeben(String(b.pid || '')));
         if (r === 'runde-neu') return mitStatus(await d.lkRundeNeu(String(b.name || '')));
         return mitStatus({ ok: false, grund: 'unbekannt' });

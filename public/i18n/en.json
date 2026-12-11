@@ -2,7 +2,7 @@
   "name": "English",
   "ui": {
     "info1": "You assess how you take part in class. This is not your grade yet.",
-    "info2": "{Lehrkraft} fills in the same questionnaire about you. Then you talk together about your oral grade.",
+    "info2": "Then you talk with {Lehrkraft} about your oral grade.",
     "warum": "Why is this important? The final exam also has an oral part. If you speak in class, you practise for it.",
     "regel1": "Read every question carefully.",
     "regel2": "Answer honestly. There is no right or wrong answer.",

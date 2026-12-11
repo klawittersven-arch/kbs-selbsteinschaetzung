@@ -43,8 +43,8 @@ ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top
 <div class="kopf">
   <div>
     <h1>Selbsteinschätzung mündliche Mitarbeit – Kurzanleitung für Lehrkräfte</h1>
-    <div class="unter">Karoline-Breitinger-Schule · Ihre SuS schätzen ihre mündliche Mitarbeit am Handy selbst ein. Sie füllen denselben Bogen
-      für jede Person aus – ein Gesprächsbogen stellt beides gegenüber. Die Selbsteinschätzung ist <b>nicht</b> die Note, sondern die Grundlage für das Notengespräch.</div>
+    <div class="unter">Karoline-Breitinger-Schule · Ihre SuS schätzen ihre mündliche Mitarbeit am Handy selbst ein und geben sich eine eigene Note
+      mit Begründung. Sie drucken für jede Person einen kurzen Gesprächsbogen und führen damit das Notengespräch. Die Note aus dem Bogen ist <b>nicht</b> die mündliche Note, sondern die Grundlage für das Gespräch.</div>
   </div>
   <div class="qr">${qr('https://' + ADRESSE + '/lehrkraft/')}Lehrkraft-Bereich</div>
 </div>
@@ -63,10 +63,10 @@ ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top
     Den Abgabetermin tragen Sie von Hand auf dem Handzettel ein. Mit „Testansicht öffnen“ sehen Sie vorher, was Ihre SuS sehen.</li>
   <li><b>SuS füllen aus</b> (am besten zu Hause, ca. 12 Minuten): Klasse antippen → Vorname eintragen (bei gleichem Vornamen mit Anfangsbuchstaben)
     → Fragen beantworten → Selbsteinschätzung ansehen → eigene Note mit Begründung abschicken. Übersetzung ins Englische und Französische ist eingebaut.</li>
-  <li><b>Ihre Einschätzung:</b> „Übersicht“ → „Öffnen / bewerten“: Sie beantworten dieselben Fragen für jede Person (ein Klick speichert).
-    Die Antwort der Person ist orange markiert, große Unterschiede sind hervorgehoben. „Nach Abweichung sortieren“ zeigt, mit wem das Gespräch am wichtigsten ist.</li>
-  <li><b>Notengespräch:</b> „Gesprächsbogen“ drucken (Vergleich Person ↔ Lehrkraft, Kriterien, Auffälligkeiten, Platz für Notizen).
-    Das „Ergebnisblatt“ können Sie den SuS mitgeben. Mit „⬇ Excel“ laden Sie die Übersicht herunter.</li>
+  <li><b>Überblick:</b> Unter „Übersicht“ sehen Sie je Klasse, wer abgeschickt hat, die Note aus dem Bogen, die eigene Note und die Begründung.
+    „Nach Unterschied sortieren“ zeigt, wer sich deutlich besser oder schlechter einschätzt, als der Bogen ergibt. Mit „Antworten ansehen“ sehen Sie alle Antworten einer Person.</li>
+  <li><b>Notengespräch:</b> „Gesprächsbögen der Klasse drucken“ – je Person eine halbe Seite (zwei pro A4-Seite) mit Note aus dem Bogen, eigener Note und Begründung.
+    Unten ist eine Linie, auf der Sie die mündliche Note von Hand eintragen. Mit „⬇ Excel“ laden Sie die Übersicht herunter.</li>
   <li><b>Abschluss:</b> Unter „Einstellungen“ die Bögen schließen, wenn alle fertig sind. Im nächsten Halbjahr: „Neue Runde starten“ – Klassen und Einstellungen bleiben.</li>
 </ol>
 
@@ -74,7 +74,7 @@ ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top
   <div class="gut"><h2>Gut zu wissen</h2><ul>
     <li><b>Rückmeldung an Sie:</b> Die SuS können Sie über einen eigenen QR-Code anonym bewerten (Note und eigene Worte). Sie sehen jede Rückmeldung sofort unter „Rückmeldungen an mich“.</li>
     <li><b>Doppelt angemeldet?</b> „⚠ gleicher Vorname“ in der Übersicht → überzählige Person öffnen → „Person verwalten“ → löschen.</li>
-    <li><b>Jemand hat nichts ausgefüllt?</b> „+ Person von Hand eintragen“ – Ihre Einschätzung geht trotzdem.</li>
+    <li><b>Jemand hat nichts ausgefüllt?</b> „+ Person von Hand eintragen“ – dann ist die Person beim Drucken der Gesprächsbögen trotzdem dabei.</li>
     <li><b>Arbeitshaltung</b> (Zuspätkommen, Unterlagen, Sitzhaltung – ohne Note) lässt sich abschalten, die <b>Gewichtung</b> der Kriterien unter „Erweitert“ ändern.</li>
   </ul></div>
   <div class="gut"><h2>Datenschutz und Hilfe</h2><ul>
@@ -85,7 +85,7 @@ ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top
   </ul></div>
 </div>
 <div class="unten">Der Bogen hat 35 Fragen mit Note (Qualität 45 %, Aktivität 35 %, Zuhören 10 %, Arbeitsphasen 10 %), 2 Kontrollfragen und 6 Fragen zur Arbeitshaltung.
-  Die Hälfte der Aussagen ist umgepolt – wer überall dieselbe Seite antippt, landet etwa bei 3,1 bis 3,7. Auffälligkeiten (Widersprüche, gleiches Muster, zu schnelles Tippen) sehen nur Sie.</div>
+  Die Hälfte der Aussagen ist umgepolt – wer überall dieselbe Seite antippt, landet etwa bei 3,1 bis 3,7. Auffälligkeiten (Widersprüche, gleiches Muster, zu schnelles Tippen) sehen nur Sie – auch auf dem Gesprächsbogen.</div>
 </body></html>`;
 
 await fs.writeFile(path.join(HIER, 'anleitung.html'), html);

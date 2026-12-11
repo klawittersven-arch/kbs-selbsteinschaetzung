@@ -128,27 +128,44 @@ try {
   await fb.getByRole('button', { name: 'Absenden' }).click();
   await fb.getByText('Danke für Ihre Rückmeldung!').waitFor(); ok('Rückmeldung gesendet');
 
-  /* ---------- Lehrkraft: Übersicht, bewerten, Excel, Druck ---------- */
+  /* ---------- weitere SuS über die Schnittstelle (für den Gesprächsbogen) ---------- */
+  const k1 = (await (await fetch(w.url + '/api/s/haffner/start')).json()).klassen[0].id;
+  const fertigMachen = async (name, eigene, begruendung, wert) => {
+    const a = await post('s/haffner/anmelden', { klasse: k1, name });
+    await fetch(w.url + '/api/s/haffner/bogen', { headers: { Authorization: 'Bearer ' + a.token } });
+    await post('s/haffner/antwort', { antworten: Object.fromEntries(FRAGEN.map((f) => [f.id, f.krit === 'K' ? f.richtig : Math.min(wert, (f.opt ? f.opt.length : 5) - 1)])) }, a.token);
+    await post('s/haffner/ah', { antworten: Object.fromEntries(ARBEITSHALTUNG.map((f) => [f.id, 2])) }, a.token);
+    await post('s/haffner/abschliessen', {}, a.token);
+    if (eigene) assert.ok((await post('s/haffner/abschicken', { eigene, begruendung }, a.token)).ok);
+  };
+  await fertigMachen('Ada', '1,7', 'Ich melde mich in fast jeder Stunde und sage meine Lösungen. Ich glaube, mein Deutsch ist besser geworden, und ich traue mich jetzt mehr. '.repeat(7), 4);
+  await fertigMachen('Mohamed', '3,0', '', 1);
+  await fertigMachen('Thi Hoa', null, '', 2);
+  assert.ok((await post('lk/person-neu', { klasse: k1, name: 'Tom K.' }, token)).ok);
+
+  /* ---------- Lehrkraft: Übersicht, Antworten ansehen, Excel, Gesprächsbögen ---------- */
   await lk.getByRole('button', { name: 'Übersicht' }).click();
   await lk.getByRole('button', { name: 'aktualisieren' }).click();
   await lk.getByText('Ich melde mich oft, aber nicht immer.').waitFor(); ok('Übersicht zeigt Begründung');
   assert.ok(await lk.getByText('⚠ gleicher Vorname').count() >= 1); ok('gleicher Vorname markiert');
+  assert.equal(await lk.getByText('Öffnen / bewerten').count(), 0); ok('kein Lehrkraft-Bogen mehr');
   await foto(lk, '30_lk_uebersicht');
-  await lk.getByRole('button', { name: 'Öffnen / bewerten' }).first().click();
-  await lk.locator('.bewertung').first().waitFor();
-  await lk.locator('.bewertung .segmente').first().locator('button').nth(3).click();
-  await lk.waitForTimeout(300);
+  await lk.getByRole('button', { name: 'Antworten ansehen' }).first().click();
+  await lk.getByRole('heading', { name: 'Antworten der Person' }).waitFor();
   await foto(lk, '31_lk_person');
-  ok('Person-Ansicht, Einschätzung eingetragen');
+  ok('Antworten der Person ansehen');
   await lk.getByRole('button', { name: '← Übersicht' }).click();
   const [dl] = await Promise.all([lk.waitForEvent('download'), lk.getByRole('button', { name: '⬇ Excel' }).click()]);
   const xlsx = path.join(AUS, 'export.xlsx');
   await dl.saveAs(xlsx); ok('Excel heruntergeladen');
 
-  const [druck] = await Promise.all([lkKontext.waitForEvent('page'), lk.getByRole('button', { name: 'Gesprächsbogen' }).first().click()]);
-  await druck.getByText('Gesprächsbogen mündliche Mitarbeit').waitFor(); ok('Gesprächsbogen');
-  await druck.pdf({ path: path.join(AUS, 'gespraechsbogen.pdf'), format: 'A4' });
-  await druck.close();
+  const [druck] = await Promise.all([lkKontext.waitForEvent('page'), lk.getByRole('button', { name: 'Gesprächsbögen der Klasse drucken' }).click()]);
+  await druck.locator('.gb').first().waitFor();
+  assert.equal(await druck.locator('.gb-seite').count(), 3); ok('Gesprächsbögen: 6 Personen auf 3 Seiten');
+  await foto(druck, '34_gespraechsboegen_bildschirm');
+  await druck.emulateMedia({ media: 'print' });
+  await druck.pdf({ path: path.join(AUS, 'gespraechsboegen_3BFP1-1.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
+  await druck.close(); ok('Gesprächsbögen als PDF');
 
   await lk.getByRole('button', { name: 'Rückmeldungen an mich' }).click();
   await lk.getByText('Die Bilder im Unterricht').waitFor(); ok('Rückmeldung sofort sichtbar');

@@ -72,7 +72,7 @@ function liste(r) {
           hinweisZeigen(`PIN geändert. Bitte ${l.lehrkraft} mitteilen.`, 4000);
         } }, 'PIN zurücksetzen'),
         el('button', { class: 'gefahr', onclick: async () => {
-          const t = prompt(`Bereich von ${l.lehrkraft} mit ALLEN Daten (Bögen, Einschätzungen, Rückmeldungen) löschen?\nZum Bestätigen die Adresse eintippen: ${l.slug}`);
+          const t = prompt(`Bereich von ${l.lehrkraft} mit ALLEN Daten (Bögen und Rückmeldungen) löschen?\nZum Bestätigen die Adresse eintippen: ${l.slug}`);
           if (t === null) return;
           if (t.trim() !== l.slug) return hinweisZeigen('Nicht bestätigt – nichts gelöscht.');
           const x = await v('loeschen', { id: l.id });

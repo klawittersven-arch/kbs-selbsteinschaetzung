@@ -1,7 +1,8 @@
 /* Lehrkraft-Seite: Anmelden (Schulpasswort + eigene PIN) oder eigenen Bereich anlegen; danach Übersicht je Klasse,
- * eigener Bogen je Person, Links/QR-Codes/Handzettel für die SuS, anonyme Rückmeldungen, Einstellungen. */
+ * Antworten je Person ansehen, Gesprächsbögen drucken, Links/QR-Codes/Handzettel für die SuS, anonyme Rückmeldungen,
+ * Einstellungen. Die Lehrkraft füllt selbst keinen Bogen aus. */
 import { api, el, leeren, note, hinweisZeigen } from './gemeinsam.js';
-import { SKALEN_KURZ, mitName, vorname, token, tokenSetzen, lk, diffText } from './lk-gemeinsam.js';
+import { mitName, vorname, antwortText, token, tokenSetzen, lk, diffText } from './lk-gemeinsam.js';
 import { excelHerunterladen } from './xlsx.js';
 
 const app = document.getElementById('app');
@@ -9,7 +10,7 @@ let alles = null;          // Antwort von lk/alles (lehrkraft, einst, personen)
 let kat = null;            // Katalog (Lehrkraft-Fassung)
 let ansicht = 'uebersicht';
 let klasseId = null;
-let sortierung = 'name';
+let sortierung = 'name';   // oder 'diff': größter Unterschied Bogen ↔ eigene Note zuerst
 let person = null, personGeladen = 0;
 let schule = '';           // Schulpasswort (nur während der Anmeldung im Speicher)
 
@@ -190,7 +191,7 @@ function render() {
   return uebersicht();
 }
 
-function drucken(art, { pid, klasse } = {}) {
+function drucken({ pid, klasse, art = 'gespraech' } = {}) {
   const q = new URLSearchParams({ art });
   if (pid) q.set('pid', pid);
   if (klasse && klasse !== 'alle') q.set('klasse', klasse);
@@ -216,7 +217,7 @@ function uebersicht() {
     k.name, ' ', el('span', { class: 'klein', style: 'color:inherit' }, `(${alles.personen.filter((p) => p.klasse === k.id).length})`))),
   el('button', { 'aria-pressed': String(klasseId === 'alle'), onclick: () => { klasseId = 'alle'; render(); } }, 'Alle'));
   let personen = alles.personen.filter((p) => klasseId === 'alle' || p.klasse === klasseId);
-  const diff = (p) => (p.lehrkraft !== null && p.eigene !== null ? Math.abs(p.lehrkraft - p.eigene) : -1);
+  const diff = (p) => (p.selbst !== null && p.eigene !== null ? Math.abs(p.selbst - p.eigene) : -1);
   if (sortierung === 'diff') personen = personen.slice().sort((a, b) => diff(b) - diff(a));
   const fertig = personen.filter((p) => p.status === 'abgeschickt').length;
   const begonnen = personen.filter((p) => p.status !== 'neu').length;
@@ -227,7 +228,7 @@ function uebersicht() {
 
   const tbody = el('tbody');
   for (const p of personen) {
-    const d = p.lehrkraft !== null && p.eigene !== null ? Math.round((p.lehrkraft - p.eigene) * 10) / 10 : null;
+    const d = p.selbst !== null && p.eigene !== null ? Math.round((p.selbst - p.eigene) * 10) / 10 : null;
     const doppelt = vornamen.get(p.klasse + '|' + p.name.split(' ')[0].toLowerCase()) > 1;
     tbody.append(el('tr', { class: 'neueperson' },
       el('td', {}, el('strong', {}, p.name), klasseId === 'alle' ? el('div', { class: 'klein' }, klasseName(p.klasse)) : null,
@@ -236,28 +237,25 @@ function uebersicht() {
       el('td', {}, standText(p)),
       el('td', { class: 'zahl' }, note(p.selbst)),
       el('td', { class: 'zahl' }, note(p.eigene)),
-      el('td', { class: 'zahl' }, p.lehrkraft !== null ? note(p.lehrkraft) : '–', p.lkBeantwortet ? el('div', { class: 'klein' }, `${p.lkBeantwortet}/${alles.gesamtFragen}`) : null),
-      el('td', { class: 'zahl' + (d !== null && d >= 1 ? ' pos' : d !== null && d <= -1 ? ' neg' : '') }, d !== null ? diffText(p.lehrkraft, p.eigene) : ''),
+      el('td', { class: 'zahl' + (d !== null && d >= 1 ? ' pos' : d !== null && d <= -1 ? ' neg' : '') }, d !== null ? diffText(p.selbst, p.eigene) : ''),
       el('td', { class: 'zahl warn' }, p.warnungen ? '⚠ ' + p.warnungen : ''),
       el('td', {}, el('div', { class: 'reihe' },
-        el('button', { onclick: () => personOeffnen(p.pid) }, 'Öffnen / bewerten'),
-        el('button', { class: 'zweit', onclick: () => drucken('gespraech', { pid: p.pid }) }, 'Gesprächsbogen'),
-        el('button', { class: 'zweit', onclick: () => drucken('ergebnis', { pid: p.pid }) }, 'Ergebnisblatt')))));
+        el('button', { class: 'zweit', onclick: () => personOeffnen(p.pid) }, 'Antworten ansehen'),
+        el('button', { class: 'zweit', onclick: () => drucken({ pid: p.pid }) }, 'Gesprächsbogen')))));
     if (p.begruendung) {
-      tbody.append(el('tr', { class: 'begruendung' }, el('td', { colspan: 8 },
+      tbody.append(el('tr', { class: 'begruendung' }, el('td', { colspan: 7 },
         el('span', { class: 'begr-titel' }, `💬 Begründung zur eigenen Note (${note(p.eigene)}): `), p.begruendung)));
     }
   }
   const tabelle = el('table', { class: 'tab' }, el('thead', {}, el('tr', {},
-    el('th', {}, 'Name'), el('th', {}, 'Stand'), el('th', { class: 'zahl' }, 'Selbst­einschätzung'),
-    el('th', { class: 'zahl' }, 'Eigene Note'), el('th', { class: 'zahl' }, 'Ihre Einschätzung'),
-    el('th', { class: 'zahl', title: 'Ihre Einschätzung minus eigene Note: + heißt, die Person sieht sich besser als Sie' }, 'Abweichung'),
+    el('th', {}, 'Name'), el('th', {}, 'Stand'), el('th', { class: 'zahl' }, 'Note aus dem Bogen'), el('th', { class: 'zahl' }, 'Eigene Note'),
+    el('th', { class: 'zahl', title: 'Note aus dem Bogen minus eigene Note: + heißt, die Person gibt sich eine bessere Note, als der Bogen ergibt' }, 'Unterschied'),
     el('th', { class: 'zahl' }, 'Auffällig'), el('th', {}, ''))), tbody);
 
   const neuName = el('input', { type: 'text', placeholder: 'Vorname N.', style: 'max-width:180px' });
   const neuKlasse = el('select', {}, ...kl.map((k) => el('option', { value: k.id, selected: k.id === klasseId }, k.name)));
   const personNeu = el('details', { class: 'karte' }, el('summary', {}, el('strong', {}, '+ Person von Hand eintragen')),
-    el('p', { class: 'klein' }, 'Z. B. für SuS, die den Bogen nicht ausgefüllt haben – Sie können trotzdem Ihre Einschätzung eintragen. Meldet sich die Person später mit genau diesem Namen am Handy an, übernimmt sie den Eintrag.'),
+    el('p', { class: 'klein' }, 'Z. B. für SuS, die den Bogen nicht ausgefüllt haben – dann sind sie beim Drucken der Gesprächsbögen trotzdem dabei. Meldet sich die Person später mit genau diesem Namen am Handy an, übernimmt sie den Eintrag.'),
     el('div', { class: 'reihe' }, neuKlasse, neuName, el('button', { onclick: async () => {
       const r = await lk('person-neu', { klasse: neuKlasse.value, name: neuName.value });
       if (!r.ok) return fehlerAnzeigen(r);
@@ -267,33 +265,32 @@ function uebersicht() {
   zeige(kopfleiste(),
     el('div', { class: 'reihe', style: 'justify-content:space-between' }, klassenReiter,
       el('div', { class: 'reihe' },
-        el('button', { class: 'zweit', onclick: () => drucken('gespraech', { klasse: klasseId }) }, 'Alle Gesprächsbögen'),
-        el('button', { class: 'zweit', onclick: () => drucken('ergebnis', { klasse: klasseId }) }, 'Alle Ergebnisblätter'),
+        el('button', { onclick: () => drucken({ klasse: klasseId }) }, klasseId === 'alle' ? 'Alle Gesprächsbögen drucken' : 'Gesprächsbögen der Klasse drucken'),
         el('button', { class: 'zweit', onclick: excel }, '⬇ Excel'))),
     el('p', {}, `${personen.length} Personen · ${begonnen} begonnen · ${fertig} abgeschickt`,
       ' · ', el('button', { class: 'leise', onclick: () => { sortierung = sortierung === 'name' ? 'diff' : 'name'; render(); } },
-        sortierung === 'name' ? 'nach Abweichung sortieren' : 'nach Name sortieren'),
+        sortierung === 'name' ? 'nach Unterschied sortieren' : 'nach Name sortieren'),
       ' · ', el('button', { class: 'leise', onclick: async () => { await neuLaden(); render(); } }, 'aktualisieren')),
     personen.length ? tabelle : el('div', { class: 'karte' }, 'In dieser Klasse hat sich noch niemand angemeldet. Den Link und die Handzettel finden Sie unter „Für die SuS“.'),
-    el('p', { class: 'klein' }, 'Abweichung = Ihre Einschätzung minus eigene Note der Person. Rot (+): Die Person sieht sich mindestens eine Note besser als Sie. Grün (−): Sie sieht sich schlechter.'),
+    el('p', { class: 'klein' }, 'Gesprächsbogen: je Person eine halbe Seite (zwei Personen pro A4-Seite) mit Note aus dem Bogen, eigener Note und Begründung – und einer Linie für die mündliche Note. ',
+      'Unterschied = Note aus dem Bogen minus eigene Note. Rot (+): Die Person gibt sich mindestens eine Note besser, als der Bogen ergibt. Grün (−): schlechter.'),
     personNeu);
 }
 
 async function excel() {
   const r = await lk('export');
   if (!r.ok) return fehlerAnzeigen(r);
-  const kopf = ['Klasse', 'Name', 'Stand', 'Selbsteinschätzung (Bogen)', 'Eigene Note', 'Ihre Einschätzung (Bogen)', 'Abweichung', 'Auffälligkeiten', 'Begründung der Person',
-    ...r.kriterien.flatMap((k) => [`${k.kurz}: Person`, `${k.kurz}: Lehrkraft`])];
+  const kopf = ['Klasse', 'Name', 'Stand', 'Note aus dem Bogen', 'Eigene Note', 'Begründung der Person', 'Auffälligkeiten',
+    ...r.kriterien.map((k) => `Teilnote ${k.kurz}`), 'Mündliche Note'];
   const status = { neu: 'nicht begonnen', offen: 'angefangen', ergebnis: 'eigene Note fehlt', abgeschickt: 'abgeschickt' };
-  const zeilen = r.personen.map((p) => [p.klasse, p.name, status[p.status] || p.status, p.selbst, p.eigene, p.lehrkraft,
-    p.lehrkraft !== null && p.eigene !== null ? Math.round((p.lehrkraft - p.eigene) * 10) / 10 : null, p.warnungen || null, p.begruendung || '',
-    ...r.kriterien.flatMap((k) => [p.kriterienSus ? p.kriterienSus[k.id] : null, p.kriterienLk ? p.kriterienLk[k.id] : null])]);
+  const zeilen = r.personen.map((p) => [p.klasse, p.name, status[p.status] || p.status, p.selbst, p.eigene, p.begruendung || '', p.warnungen || null,
+    ...r.kriterien.map((k) => (p.kriterien ? p.kriterien[k.id] : null)), null]);
   const datum = new Date().toISOString().slice(0, 10);
   excelHerunterladen(`Muendliche_Mitarbeit_${alles.lehrkraft.slug}_${datum}.xlsx`, 'Übersicht', kopf, zeilen,
     `Mündliche Mitarbeit – ${alles.lehrkraft.lehrkraft} – ${r.runde} (Stand ${new Date().toLocaleDateString('de-DE')})`);
 }
 
-/* ---------- Person ---------- */
+/* ---------- Person: Antworten ansehen ---------- */
 async function personOeffnen(pid) {
   const r = await lk('person?pid=' + pid);
   if (!r.ok) return fehlerAnzeigen(r);
@@ -304,60 +301,34 @@ async function personOeffnen(pid) {
   window.scrollTo(0, 0);
 }
 
-async function bewerten(daten) {
-  const y = window.scrollY;
-  const r = await lk('bewerten', { pid: person.pid, ...daten });
-  if (!r.ok) return fehlerAnzeigen(r);
-  person = r.person;
-  render();
-  window.scrollTo(0, y);
-}
-
-function segmente(f, susW, lkW, beiKlick, mitNb = true) {
-  const vor = vorname(person.name);
-  const opts = f.opt ? f.opt.map((t, w) => ({ w, t: mitName(t, vor) })) : SKALEN_KURZ[f.typ].map((t, w) => ({ w, t }));
-  if (f.extra) opts.push({ w: 'x', t: mitName(f.extra, vor) });
-  if (mitNb) opts.push({ w: 'nb', t: 'kann ich nicht beurteilen', nb: true });
-  return el('div', { class: 'segmente' }, ...opts.map((o) => el('button', {
-    type: 'button', class: [o.nb ? 'nb' : '', lkW === o.w ? 'lkwahl' : '', susW === o.w ? 'suswahl' : ''].join(' ').trim(),
-    title: susW === o.w ? 'Antwort der Person' : '', onclick: () => beiKlick(lkW === o.w ? null : o.w)
-  }, o.t)));
-}
-
 function personAnsicht() {
   const p = person;
   const kl = alles.einst.klassen;
   const zurueck = async () => { await neuLaden(); ansicht = 'uebersicht'; render(); };
+  const sus = p.sus;
   const kopf = el('div', {},
     el('div', { class: 'reihe' }, el('button', { class: 'zweit', onclick: zurueck }, '← Übersicht'),
-      el('h1', { style: 'margin:0' }, p.name, ' ', el('span', { class: 'klein' }, p.klasse))),
-    el('p', { class: 'klein' }, p.sus ? '' : (p.geraet ? 'Hat sich angemeldet, aber noch nichts ausgefüllt. ' : 'Hat noch nichts ausgefüllt. '),
+      el('h1', { style: 'margin:0' }, p.name, ' ', el('span', { class: 'klein' }, p.klasse)),
+      el('button', { onclick: () => drucken({ pid: p.pid }) }, 'Gesprächsbogen drucken')),
+    el('p', { class: 'klein' }, sus ? '' : (p.geraet ? 'Hat sich angemeldet, aber noch nichts ausgefüllt. ' : 'Hat noch nichts ausgefüllt. '),
       'Stand: ', new Date(personGeladen).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), ' ',
       el('button', { class: 'leise', onclick: () => personOeffnen(p.pid) }, 'neu laden')));
-  const aktionen = el('div', { class: 'reihe' },
-    el('button', { class: 'zweit', onclick: () => drucken('gespraech', { pid: p.pid }) }, 'Gesprächsbogen drucken'),
-    el('button', { class: 'zweit', onclick: () => drucken('ergebnis', { pid: p.pid }) }, 'Ergebnisblatt drucken'));
-
-  const sus = p.sus, lkb = p.lk;
-  const lkNote = lkb ? lkb.auswertung.note : null;
   const zusammen = el('div', { class: 'zusammen' },
-    el('div', { class: 'karte' }, el('div', { class: 'klein' }, 'Selbsteinschätzung (Bogen)'), el('div', { class: 'wert' }, sus ? note(sus.selbst ?? sus.auswertung.note) : '–'),
-      sus && sus.status === 'offen' ? el('div', { class: 'klein' }, `noch offen: ${sus.beantwortet} beantwortet`) : null),
+    el('div', { class: 'karte' }, el('div', { class: 'klein' }, 'Note aus dem Bogen'), el('div', { class: 'wert' }, sus ? note(sus.selbst ?? sus.auswertung.note) : '–'),
+      sus && sus.status === 'offen' ? el('div', { class: 'klein' }, `noch nicht fertig: ${sus.beantwortet} beantwortet`) : null),
     el('div', { class: 'karte' }, el('div', { class: 'klein' }, 'Eigene Note der Person'), el('div', { class: 'wert' }, sus ? note(sus.eigene) : '–')),
-    el('div', { class: 'karte blau' }, el('div', { class: 'klein' }, 'Ihre Einschätzung (Bogen)'), el('div', { class: 'wert' }, note(lkNote)),
-      el('div', { class: 'klein' }, `${Object.keys(p.lkAntworten || {}).length} von ${kat.fragen.length} beantwortet`)),
-    el('div', { class: 'karte' }, el('div', { class: 'klein' }, 'Abweichung'), el('div', { class: 'wert' }, sus && lkNote !== null && sus.eigene !== null ? diffText(lkNote, sus.eigene) : '–')));
+    el('div', { class: 'karte' }, el('div', { class: 'klein' }, 'Unterschied'), el('div', { class: 'wert' }, sus && sus.selbst !== null && sus.eigene !== null ? diffText(sus.selbst, sus.eigene) : '–')));
 
   const teile = [kopfleiste(), kopf, zusammen];
   if (sus && sus.begruendung) teile.push(el('div', { class: 'karte' }, el('strong', {}, 'Begründung der Person: '), sus.begruendung));
-  if (sus && sus.warnungen.length) teile.push(el('div', { class: 'karte gelb' }, el('strong', {}, '⚠ Auffälligkeiten'), el('ul', {}, ...sus.warnungen.map((w) => el('li', {}, w)))));
+  if (sus && sus.warnungen.length) teile.push(el('div', { class: 'karte gelb' }, el('strong', {}, '⚠ Auffälligkeiten beim Ausfüllen'), el('ul', {}, ...sus.warnungen.map((w) => el('li', {}, w)))));
   if (sus && sus.rueckmeldung && kat.rueckmeldung) {
     const rm = sus.rueckmeldung, t = (id, art) => el('li', {}, kat.rueckmeldung[id] ? kat.rueckmeldung[id][art] : id);
     teile.push(el('details', { class: 'karte' }, el('summary', {}, el('strong', {}, 'Rückmeldung, die die Person in der App gesehen hat')),
       rm.staerken.length ? el('div', {}, el('p', {}, rm.basis === 'ansatz' ? 'Darauf können Sie aufbauen:' : 'Das machen Sie schon gut:'), el('ul', {}, ...rm.staerken.map((id) => t(id, 'staerke')))) : el('p', {}, '(keine Stärke ausgewählt)'),
       rm.tipps.length ? el('div', {}, el('p', {}, 'Das können Sie als Nächstes ausprobieren:'), el('ul', {}, ...rm.tipps.map((id) => t(id, 'tipp')))) : el('p', {}, 'Weiter so! (kein Tipp nötig)')));
   }
-  const verwalten = el('details', { class: 'karte' }, el('summary', {}, el('strong', {}, 'Person verwalten')),
+  teile.push(el('details', { class: 'karte' }, el('summary', {}, el('strong', {}, 'Person verwalten')),
     el('div', { class: 'reihe' },
       el('button', { class: 'zweit', onclick: async () => {
         const n = prompt('Neuer Name:', p.name);
@@ -378,44 +349,32 @@ function personAnsicht() {
         personOeffnen(p.pid);
       } }, 'Bogen wieder freigeben') : null,
       el('button', { class: 'gefahr', onclick: async () => {
-        if (!confirm(`${p.name} mit Bogen und Ihrer Einschätzung löschen? Das lässt sich nicht rückgängig machen.`)) return;
+        if (!confirm(`${p.name} mit dem Bogen löschen? Das lässt sich nicht rückgängig machen.`)) return;
         const r = await lk('person-loeschen', { pid: p.pid });
         if (!r.ok) return fehlerAnzeigen(r);
         zurueck();
       } }, 'Person löschen')),
-    el('p', { class: 'klein' }, 'Löschen z. B., wenn sich jemand doppelt angemeldet hat.'));
-  teile.push(verwalten);
-  if (!sus) teile.push(el('div', { class: 'karte' }, 'Die Person hat den Bogen noch nicht begonnen. Sie können trotzdem schon Ihre Einschätzung eintragen.'));
-  teile.push(el('div', { class: 'legende' }, el('span', { class: 'l1' }, 'Ihre Antwort'), el('span', { class: 'l2' }, 'Antwort der Person (SuS)'),
-    el('span', { class: 'l3' }, 'mindestens 2 Punkte Unterschied')), el('p', { class: 'klein' }, 'Ein Klick speichert sofort. Nochmal klicken nimmt die Antwort zurück.'));
+    el('p', { class: 'klein' }, 'Löschen z. B., wenn sich jemand doppelt angemeldet hat.')));
 
-  for (const k of kat.kriterien) {
-    const sNote = sus ? sus.auswertung.kriterienNoten[k.id] : null;
-    const lNote = lkb ? lkb.auswertung.kriterienNoten[k.id] : null;
-    teile.push(el('div', { class: 'krit-kopf' }, el('span', {}, k.name, ' ', el('span', { class: 'klein' }, `(${alles.einst.gewichte[k.id]} %)`)),
-      el('span', { class: 'klein' }, `Person: ${note(sNote)} · Sie: ${note(lNote)}`)));
-    for (const f of kat.fragen.filter((x) => x.krit === k.id)) {
-      const susW = sus ? sus.antworten[f.id] : undefined;
-      const lkW = (p.lkAntworten || {})[f.id];
-      const pk = p.punkte[f.id];
-      const ab = pk && pk.sus !== null && pk.lk !== null && Math.abs(pk.sus - pk.lk) >= 2;
-      teile.push(el('div', { class: 'bewertung' + (ab ? ' abweichung' : '') },
-        el('div', { class: 'ft' }, el('span', { class: 'id' }, f.id), mitName(f.text, vorname(p.name))),
-        segmente(f, susW, lkW, (w) => bewerten({ antworten: { [f.id]: w } }))));
+  if (sus) {
+    teile.push(el('h2', {}, 'Antworten der Person'), el('p', { class: 'klein' }, 'Die Fragen stehen hier so, wie die Person sie gesehen hat. In der App waren sie gemischt.'));
+    for (const k of kat.kriterien) {
+      const kn = sus.auswertung.kriterienNoten[k.id];
+      const tb = el('tbody', {}, ...kat.fragen.filter((x) => x.krit === k.id).map((f) => el('tr', {},
+        el('td', { style: 'width:62%' }, el('span', { class: 'klein' }, f.id + ' '), mitName(f.text, vorname(p.name))),
+        el('td', {}, antwortText(kat, f, sus.antworten[f.id], p.name)))));
+      teile.push(el('div', { class: 'krit-kopf' }, el('span', {}, k.name, ' ', el('span', { class: 'klein' }, `(${alles.einst.gewichte[k.id]} %)`)),
+        el('span', { class: 'klein' }, `Teilnote: ${note(kn)}`)), el('table', { class: 'tab' }, tb));
     }
-  }
-  if (alles.einst.arbeitshaltung || Object.keys(p.ah.sus).length || Object.keys(p.ah.lk).length) {
-    teile.push(el('div', { class: 'krit-kopf' }, el('span', {}, 'Arbeitshaltung (ohne Note)'),
-      el('span', { class: 'klein' }, p.ah.susFertig ? 'Person: ausgefüllt' : 'Person: noch nicht ausgefüllt')));
-    for (const f of kat.arbeitshaltung) {
-      const susW = p.ah.sus[f.id], lkW = p.ah.lk[f.id];
-      const schlecht = (w) => Number.isInteger(w) && (f.gut === -1 ? w >= 3 : w <= 1);
-      teile.push(el('div', { class: 'bewertung' + (schlecht(susW) || schlecht(lkW) ? ' abweichung' : '') },
-        el('div', { class: 'ft' }, el('span', { class: 'id' }, f.id), mitName(f.text, vorname(p.name))),
-        segmente(f, susW, lkW, (w) => bewerten({ ah: { [f.id]: w } }))));
+    if (Object.keys(p.ah.sus).length) {
+      teile.push(el('div', { class: 'krit-kopf' }, el('span', {}, 'Arbeitshaltung (ohne Note)')),
+        el('table', { class: 'tab' }, el('tbody', {}, ...kat.arbeitshaltung.map((f) => el('tr', {},
+          el('td', { style: 'width:62%' }, el('span', { class: 'klein' }, f.id + ' '), mitName(f.text, vorname(p.name))),
+          el('td', {}, antwortText(kat, f, p.ah.sus[f.id], p.name)))))));
     }
+  } else {
+    teile.push(el('div', { class: 'karte' }, 'Die Person hat den Bogen noch nicht begonnen.'));
   }
-  teile.push(el('div', { style: 'margin-top:18px' }, aktionen));
   zeige(...teile);
 }
 
@@ -434,8 +393,8 @@ function fuerSus() {
         el('p', {}, el('a', { href: fbUrl(), target: '_blank' }, fbUrl())), qr(fbUrl()), el('div', { class: 'reihe', style: 'margin-top:8px' }, kopieren(fbUrl())))),
     el('div', { class: 'karte' }, el('h2', { style: 'margin-top:0' }, 'Handzettel zum Austeilen (je Klasse eine Seite A4)'),
       el('p', { class: 'klein' }, 'Mit beiden QR-Codes und einer kurzen Anleitung für die SuS. Öffnet sich in einem neuen Fenster → „Drucken / Als PDF speichern“.'),
-      kl.length ? el('div', { class: 'reihe' }, ...kl.map((k) => el('button', { onclick: () => drucken('handzettel', { klasse: k.id }) }, 'Handzettel ' + k.name)),
-        kl.length > 1 ? el('button', { class: 'zweit', onclick: () => drucken('handzettel', {}) }, 'Alle Klassen') : null)
+      kl.length ? el('div', { class: 'reihe' }, ...kl.map((k) => el('button', { onclick: () => drucken({ art: 'handzettel', klasse: k.id }) }, 'Handzettel ' + k.name)),
+        kl.length > 1 ? el('button', { class: 'zweit', onclick: () => drucken({ art: 'handzettel' }) }, 'Alle Klassen') : null)
         : el('p', {}, 'Tragen Sie zuerst unter „Einstellungen“ Ihre Klassen ein.')),
     el('div', { class: 'karte blau' }, el('h2', { style: 'margin-top:0' }, 'Selbst ausprobieren'),
       el('p', {}, 'In der Testansicht sehen Sie genau, was Ihre SuS sehen – mit Ihrem Namen und Ihren Klassen. Es wird nichts gespeichert.'),
@@ -445,9 +404,9 @@ function fuerSus() {
       el('ol', {},
         el('li', {}, 'Handzettel austeilen oder QR-Code zeigen. Die SuS füllen den Bogen am besten zu Hause aus (ca. 12 Minuten).'),
         el('li', {}, 'Die SuS tippen ihre Klasse an und tragen ihren Vornamen ein (bei gleichem Vornamen mit Anfangsbuchstaben des Nachnamens).'),
-        el('li', {}, 'Am Ende sehen sie ihre Selbsteinschätzung, tragen eine eigene Note ein und schicken ab.'),
-        el('li', {}, 'Sie füllen unter „Übersicht“ → „Öffnen / bewerten“ denselben Bogen für jede Person aus.'),
-        el('li', {}, 'Gesprächsbogen drucken und das Notengespräch führen. Das Ergebnisblatt können Sie den SuS mitgeben.'),
+        el('li', {}, 'Am Ende sehen sie die Note aus dem Bogen, geben sich selbst eine Note mit Begründung und schicken ab.'),
+        el('li', {}, 'Unter „Übersicht“ die Gesprächsbögen drucken: je Person eine halbe Seite mit beiden Noten und der Begründung.'),
+        el('li', {}, 'Notengespräch führen und die mündliche Note von Hand auf dem Gesprächsbogen eintragen.'),
         el('li', {}, 'Wenn alle fertig sind: unter „Einstellungen“ die Bögen schließen. Für das nächste Halbjahr: „Neue Runde starten“.'))));
 }
 
@@ -463,7 +422,7 @@ function einstellungen() {
   teile.push(el('div', { class: 'karte' }, el('h2', { style: 'margin-top:0' }, 'Bögen'),
     el('p', {}, el('label', {}, annahme, ' ', el('strong', {}, 'Bögen und Rückmeldungen annehmen'), el('span', { class: 'klein' }, ' – ausschalten, wenn alle fertig sind; die SuS können dann nichts mehr ändern'))),
     el('p', {}, el('label', {}, ah, ' ', el('strong', {}, 'Fragen zur Arbeitshaltung stellen'), el('span', { class: 'klein' }, ' (Zuspätkommen, Unterlagen, Sitzhaltung … – zählen nicht zur Note)'))),
-    el('label', { class: 'feld' }, 'Bezeichnung der Runde (steht auf Handzettel, Gesprächsbogen und Ergebnisblatt)'), runde,
+    el('label', { class: 'feld' }, 'Bezeichnung der Runde (steht auf Handzettel und Gesprächsbogen)'), runde,
     el('div', { style: 'margin-top:10px' }, el('button', { onclick: async () => {
       const r = await lk('einstellungen', { annahme: annahme.checked, arbeitshaltung: ah.checked, rundeName: runde.value });
       if (!r.ok) return fehlerAnzeigen(r);
@@ -535,7 +494,7 @@ function einstellungen() {
   }), el('tr', {}, el('td', {}, el('strong', {}, 'Summe')), el('td', { class: 'zahl' }, summe))));
   summeZeigen();
   teile.push(el('details', { class: 'karte' }, el('summary', {}, el('strong', {}, 'Erweitert: Gewichtung der Kriterien')),
-    el('p', { class: 'klein' }, 'Standard: Qualität 45 % (Richtigkeit, Tiefe, Ausdruck je 15 %), Aktivität 35 %, Zuhören 10 %, Arbeitsphasen 10 %. Muss nicht 100 ergeben – gerechnet wird mit den Anteilen. Gilt für Ihre Einschätzung und für Bögen, die ab jetzt abgeschlossen werden.'),
+    el('p', { class: 'klein' }, 'Standard: Qualität 45 % (Richtigkeit, Tiefe, Ausdruck je 15 %), Aktivität 35 %, Zuhören 10 %, Arbeitsphasen 10 %. Muss nicht 100 ergeben – gerechnet wird mit den Anteilen. Gilt für Bögen, die ab jetzt abgeschlossen werden.'),
     gewBox,
     el('div', { class: 'reihe', style: 'margin-top:10px' },
       el('button', { onclick: async () => {
@@ -552,7 +511,7 @@ function einstellungen() {
   // Neue Runde
   const nRunde = el('input', { type: 'text', placeholder: 'z. B. 2. Halbjahr 2026/27', style: 'max-width:280px' });
   teile.push(el('details', { class: 'karte rot' }, el('summary', {}, el('strong', {}, 'Neue Runde starten (z. B. nächstes Halbjahr)')),
-    el('p', {}, 'Löscht alle Bögen, Ihre Einschätzungen und die Rückmeldungen an Sie. Ihre Klassen und Einstellungen bleiben. Drucken Sie vorher die Gesprächsbögen oder laden Sie die Excel-Datei herunter, wenn Sie etwas aufheben möchten.'),
+    el('p', {}, 'Löscht alle Bögen und die Rückmeldungen an Sie. Ihre Klassen und Einstellungen bleiben. Drucken Sie vorher die Gesprächsbögen oder laden Sie die Excel-Datei herunter, wenn Sie etwas aufheben möchten.'),
     el('label', { class: 'feld' }, 'Bezeichnung der neuen Runde'), nRunde,
     el('div', { style: 'margin-top:10px' }, el('button', { class: 'gefahr', onclick: async () => {
       const t = prompt('Zum Bestätigen bitte NEU eintippen:');
