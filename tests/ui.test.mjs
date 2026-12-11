@@ -159,6 +159,7 @@ try {
   assert.ok(await lk.getByText('⚠ gleicher Vorname').count() >= 1); ok('gleicher Vorname markiert');
   assert.equal(await lk.getByText('Öffnen / bewerten').count(), 0); ok('kein Lehrkraft-Bogen mehr');
   assert.equal(await lk.locator('button.pk').count(), 6); ok('Übersicht: eine Karte pro Person');
+  assert.ok(await lk.locator('.pdf-karte').evaluate((k) => k.getBoundingClientRect().top < 200)); ok('PDF-Knopf ganz oben in der Übersicht');
   await foto(lk, '30_lk_uebersicht');
   await lk.getByRole('button', { name: /Abgeschickt \(/ }).click();
   assert.equal(await lk.locator('button.pk').count(), 3); ok('Filter „Abgeschickt“');
@@ -182,7 +183,7 @@ try {
   const xlsx = path.join(AUS, 'export.xlsx');
   await dl.saveAs(xlsx); ok('Excel heruntergeladen');
 
-  const [druck] = await Promise.all([lkKontext.waitForEvent('page'), lk.getByRole('button', { name: 'Gesprächsbögen der Klasse drucken' }).click()]);
+  const [druck] = await Promise.all([lkKontext.waitForEvent('page'), lk.getByRole('button', { name: 'Als PDF speichern / drucken' }).click()]);
   await druck.locator('.gb').first().waitFor();
   assert.equal(await druck.locator('.gb-seite').count(), 3); ok('Gesprächsbögen: 6 Personen auf 3 Seiten');
   assert.equal(await druck.locator('.gb-items').count(), 4); assert.equal(await druck.getByText('Beim Ausfüllen aufgefallen').count(), 0);

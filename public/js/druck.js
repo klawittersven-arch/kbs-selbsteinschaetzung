@@ -24,14 +24,24 @@ async function start() {
   const personen = r.personen || [r.person];
   document.title = 'Gesprächsbogen – ' + (personen.length === 1 ? personen[0].name : personen.length + ' Personen');
   document.body.classList.add('gespraech-druck');
-  leiste.append(el('button', { onclick: () => window.print() }, 'Drucken / Als PDF speichern'),
-    el('span', { class: 'klein' }, `${personen.length} Person(en) auf ${Math.ceil(personen.length / 2)} Seite(n) · Tipp: Im Druckdialog „Als PDF speichern“ wählen, Ränder „Standard“, Skalierung 100 %.`));
+  leiste.classList.add('druck-leiste');
+  leiste.append(el('button', { class: 'pdf-knopf', onclick: () => window.print() }, '📄 Als PDF speichern / drucken'),
+    el('span', {}, `${personen.length} Person(en) auf ${Math.ceil(personen.length / 2)} Seite(n) A4.`, el('br'),
+      el('span', { class: 'klein' }, 'Im Druckfenster bei „Ziel“ „Als PDF speichern“ wählen – oder direkt den Drucker. Ränder „Standard“, Skalierung 100 %.')));
   leeren(app);
   if (!personen.length) { app.append(el('p', {}, 'Keine Personen vorhanden.')); return; }
   for (let i = 0; i < personen.length; i += 2) {
     app.append(el('div', { class: 'gb-seite' }, gespraechsbogen(personen[i], r), personen[i + 1] ? gespraechsbogen(personen[i + 1], r) : el('div', { class: 'gb gb-leer' })));
   }
   begruendungenEinpassen();
+  druckfensterOeffnen();
+}
+
+// Aus der Lehrkraft-Seite geöffnet (?drucken=1): Druckfenster sofort öffnen, sobald Schrift und Bilder geladen sind
+async function druckfensterOeffnen() {
+  if (q.get('drucken') !== '1') return;
+  try { await document.fonts.ready; } catch (e) { /* egal */ }
+  setTimeout(() => window.print(), 250);
 }
 
 // Lange Begründungen schrittweise kleiner setzen (bis 7 pt), damit sie ins Feld passen; was dann noch fehlt, endet mit „…“
@@ -97,7 +107,8 @@ async function handzettel() {
   const ohneProtokoll = (u) => u.replace(/^https?:\/\//, '');
   document.title = 'Handzettel – ' + (klassen.length === 1 ? klassen[0].name : 'alle Klassen');
   document.body.classList.add('handzettel-druck');
-  leiste.append(el('button', { onclick: () => window.print() }, 'Drucken / Als PDF speichern'),
+  leiste.classList.add('druck-leiste');
+  leiste.append(el('button', { class: 'pdf-knopf', onclick: () => window.print() }, '📄 Als PDF speichern / drucken'),
     el('span', { class: 'klein' }, `${klassen.length} Seite(n) · Tipp: Im Druckdialog „Als PDF speichern“ wählen, Ränder „Standard“.`));
   leeren(app);
   const qrSvg = (url) => (window.MMQR ? window.MMQR.svg(url) : '');
@@ -133,6 +144,7 @@ async function handzettel() {
         el('div', {}, el('b', {}, 'Ohne QR-Code: '), el('span', { class: 'hz-url' }, ohneProtokoll(susUrl)), ' · Rückmeldung: ', el('span', { class: 'hz-url' }, ohneProtokoll(fbUrl))),
         el('div', {}, `Probleme? Sprechen Sie ${lkr.lehrkraftDativ} an.`))));
   });
+  druckfensterOeffnen();
 }
 
 function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }

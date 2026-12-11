@@ -197,7 +197,7 @@ function render() {
 
 function drucken({ pid, klasse, art = 'gespraech' } = {}) {
   schrittErledigt(art === 'handzettel' ? 'handzettel' : 'gespraech');
-  const q = new URLSearchParams({ art });
+  const q = new URLSearchParams({ art, drucken: '1' }); // Druckansicht öffnet das Druckfenster sofort
   if (pid) q.set('pid', pid);
   if (klasse && klasse !== 'alle') q.set('klasse', klasse);
   window.open('/lehrkraft/druck.html?' + q.toString(), '_blank');
@@ -210,7 +210,7 @@ const HILFE = {
   unterschied: 'Note aus dem Bogen minus eigene Note. Rot (+): Die Person gibt sich mindestens eine Note besser, als der Bogen ergibt. Grün (−): mindestens eine Note schlechter.',
   auffaellig: 'Hinweise, dass der Bogen vielleicht nicht sorgfältig ausgefüllt wurde: falsch beantwortete Kontrollfrage, widersprüchliche Antworten, fast immer dieselbe Antwort oder sehr schnelles Tippen. Ein guter Gesprächsanlass – kein Beweis.',
   doppelt: 'Gleicher Vorname in dieser Klasse – vielleicht hat sich jemand doppelt angemeldet (z. B. an einem zweiten Handy). Einen doppelten Eintrag löschen Sie in der Personenansicht unter „Person verwalten“.',
-  gespraeche: 'Öffnet eine Druckansicht: je Person eine halbe Seite mit beiden Noten, der Begründung und vier ausgewählten Antworten aus dem Bogen (Stärken / Darüber sprechen), unten eine Linie für die mündliche Note. Zwei Personen passen auf eine A4-Seite.',
+  gespraeche: 'Je Person eine halbe Seite mit beiden Noten, der Begründung und vier ausgewählten Antworten (Stärken / Darüber sprechen), unten eine Linie für die mündliche Note – zwei Personen pro A4-Seite. Es öffnet sich ein neuer Tab mit dem Druckfenster: Dort direkt drucken oder bei „Ziel“ „Als PDF speichern“ wählen. Personen ohne Bogen sind mit dabei (ohne Noten).',
   excel: 'Lädt eine Excel-Datei mit allen Personen herunter: Stand, beide Noten, Begründung, Auffälligkeiten und Teilnoten – z. B. zum Aufheben oder für die Notenliste.',
   vonHand: 'Für SuS, die den Bogen nicht ausgefüllt haben – dann sind sie beim Drucken der Gesprächsbögen trotzdem dabei. Meldet sich die Person später mit genau diesem Namen am Handy an, übernimmt sie den Eintrag.',
   items: 'Vier Antworten aus dem Bogen für das Gespräch – dieselben stehen auf dem Gesprächsbogen. Stärken sind sehr günstige Antworten, „Darüber sprechen“ sehr ungünstige. Gibt sich die Person mindestens eine Note besser, als der Bogen ergibt, stehen hier 1 Stärke und 3 Gesprächsanlässe; gibt sie sich eine schlechtere Note, 3 Stärken und 1 Gesprächsanlass; sonst je 2. Bevorzugt werden Fragen, die besonders viel über die mündliche Note sagen (z. B. wie oft sich jemand meldet), und nie zwei aus demselben Bereich.',
@@ -277,7 +277,7 @@ function ersteSchritte() {
       aktion: el('button', { class: 'zweit', onclick: zuSus }, 'Handzettel und QR-Code') },
     { fertig: alles.personen.some((p) => p.status === 'abgeschickt'), titel: 'Auf die Bögen warten', text: 'Abgeschickte Bögen erscheinen hier in der Übersicht – eine Karte pro Person.' },
     { fertig: !!s.gespraech, id: 'gespraech', titel: 'Gesprächsbögen drucken und Notengespräche führen', text: 'Je Person eine halbe Seite. Die mündliche Note tragen Sie von Hand ein.',
-      aktion: e.klassen.length ? el('button', { class: 'zweit', onclick: () => drucken({ klasse: klasseId }) }, 'Gesprächsbögen drucken') : null }
+      aktion: e.klassen.length ? el('button', { class: 'zweit', onclick: () => drucken({ klasse: klasseId }) }, 'Gesprächsbögen als PDF') : null }
   ];
   const erledigt = liste.filter((x) => x.fertig).length;
   if (s.aus || erledigt === liste.length) return null;
@@ -368,14 +368,23 @@ function uebersicht() {
 
   const leer = !inKlasse.length ? 'In dieser Klasse hat sich noch niemand angemeldet. Den Link und die Handzettel finden Sie unter „Für die SuS“.'
     : filter === 'fertig' ? 'Noch niemand hat den Bogen abgeschickt.' : 'Alle haben den Bogen abgeschickt.';
-  zeige(kopfleiste(), schritte,
-    el('div', { class: 'werkzeug' }, klassenReiter,
-      el('div', { class: 'reihe' },
-        el('span', {}, el('button', { onclick: () => drucken({ klasse: klasseId }) }, klasseId === 'alle' ? 'Alle Gesprächsbögen drucken' : 'Gesprächsbögen der Klasse drucken'), hilfe(HILFE.gespraeche)),
-        el('span', {}, el('button', { class: 'zweit', onclick: excel }, '⬇ Excel'), hilfe(HILFE.excel)))),
+  const wofuer = klasseId === 'alle' ? 'alle Klassen' : 'Klasse ' + klasseName(klasseId);
+  const pdfKarte = inKlasse.length ? el('div', { class: 'pdf-karte' },
+    el('div', { class: 'pdf-symbol', 'aria-hidden': 'true' }, '📄'),
+    el('div', { class: 'pdf-text' },
+      el('div', { class: 'pdf-titel' }, 'Gesprächsbögen für ', wofuer),
+      el('div', { class: 'pdf-info' }, `${inKlasse.length} Person${inKlasse.length === 1 ? '' : 'en'} · ${Math.ceil(inKlasse.length / 2)} Seite${inKlasse.length > 2 ? 'n' : ''} A4 · ${anzahl.fertig} von ${inKlasse.length} abgeschickt`)),
+    el('div', { class: 'pdf-aktion' },
+      el('button', { class: 'pdf-knopf', onclick: () => drucken({ klasse: klasseId }) }, 'Als PDF speichern / drucken'),
+      hilfe(HILFE.gespraeche))) : null;
+  zeige(kopfleiste(),
+    el('div', { class: 'werkzeug' }, klassenReiter),
+    pdfKarte,
+    schritte,
     el('div', { class: 'werkzeug' },
       el('div', { class: 'umschalter', role: 'group', 'aria-label': 'Filter' }, filterKnopf('alle', 'Alle'), filterKnopf('fertig', 'Abgeschickt'), filterKnopf('offen', 'Noch offen')),
-      el('div', { class: 'reihe' }, sortWahl, el('button', { class: 'leise', onclick: async () => { await neuLaden(); render(); } }, 'aktualisieren'))),
+      el('div', { class: 'reihe' }, sortWahl, el('span', {}, el('button', { class: 'zweit', onclick: excel }, '⬇ Excel'), hilfe(HILFE.excel)),
+        el('button', { class: 'leise', onclick: async () => { await neuLaden(); render(); } }, 'aktualisieren'))),
     personen.length ? el('div', { class: 'legende-zeile' },
       el('span', {}, 'Karte anklicken: Kurzansicht und alle Antworten'),
       el('span', {}, 'Note aus dem Bogen', hilfe(HILFE.bogen)),
@@ -532,7 +541,7 @@ function personAnsicht() {
       el('button', { class: 'zweit', disabled: i === 0, onclick: () => blaettern(-1), title: 'Pfeiltaste links' }, '‹ vorherige'),
       el('span', { class: 'klein' }, `${i + 1} von ${reihenfolge.length}`),
       el('button', { class: 'zweit', disabled: i === reihenfolge.length - 1, onclick: () => blaettern(1), title: 'Pfeiltaste rechts' }, 'nächste ›')) : null,
-    el('button', { onclick: () => drucken({ pid: p.pid }) }, 'Gesprächsbogen drucken'));
+    el('button', { class: 'pdf-knopf klein-knopf', onclick: () => drucken({ pid: p.pid }) }, '📄 Gesprächsbogen als PDF / drucken'));
   const modusKnopf = (id, text) => el('button', { 'aria-pressed': String(personModus === id), onclick: () => { personModus = id; render(); } }, text);
   const zeile = el('div', { class: 'werkzeug' },
     sus ? el('div', { class: 'umschalter', role: 'group', 'aria-label': 'Ansicht' }, modusKnopf('kurz', 'Kurzansicht'), modusKnopf('alle', 'Alle Antworten')) : el('span'),
@@ -585,7 +594,7 @@ function fuerSus() {
         el('li', {}, 'Handzettel austeilen oder QR-Code zeigen. Die SuS füllen den Bogen am besten zu Hause aus (ca. 12 Minuten).'),
         el('li', {}, 'Die SuS tippen ihre Klasse an und tragen ihren Vornamen ein (bei gleichem Vornamen mit Anfangsbuchstaben des Nachnamens).'),
         el('li', {}, 'Am Ende sehen sie die Note aus dem Bogen, geben sich selbst eine Note mit Begründung und schicken ab.'),
-        el('li', {}, 'Unter „Übersicht“ die Gesprächsbögen drucken: je Person eine halbe Seite mit beiden Noten, der Begründung und vier Antworten als Gesprächsanlass.'),
+        el('li', {}, 'Unter „Übersicht“ oben „Als PDF speichern / drucken“: je Person eine halbe Seite mit beiden Noten, der Begründung und vier Antworten als Gesprächsanlass.'),
         el('li', {}, 'Notengespräch führen und die mündliche Note von Hand auf dem Gesprächsbogen eintragen.'),
         el('li', {}, 'Wenn alle fertig sind: unter „Einstellungen“ die Bögen schließen. Für das nächste Halbjahr: „Neue Runde starten“.'))));
 }

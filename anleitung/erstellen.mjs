@@ -65,7 +65,7 @@ ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top
     → Fragen beantworten → Selbsteinschätzung ansehen → eigene Note mit Begründung abschicken. Übersetzung ins Englische und Französische ist eingebaut.</li>
   <li><b>Überblick:</b> Unter „Übersicht“ steht je Person eine Karte mit beiden Noten und der Begründung. Ein Klick öffnet die Kurzansicht,
     von dort „Alle Antworten“; mit „nächste ›“ blättern Sie weiter. Bei jedem (?) steht eine kurze Erklärung.</li>
-  <li><b>Notengespräch:</b> „Gesprächsbögen der Klasse drucken“ – je Person eine halbe Seite mit beiden Noten, Begründung und vier Antworten
+  <li><b>Notengespräch:</b> Oben in der Übersicht auf <b>„Als PDF speichern / drucken“</b> – je Person eine halbe Seite mit beiden Noten, Begründung und vier Antworten
     als Gesprächsanlass. Die mündliche Note tragen Sie von Hand ein. „⬇ Excel“ lädt die Übersicht herunter.</li>
   <li><b>Abschluss:</b> Unter „Einstellungen“ die Bögen schließen, wenn alle fertig sind. Im nächsten Halbjahr: „Neue Runde starten“ – Klassen und Einstellungen bleiben.</li>
 </ol>
