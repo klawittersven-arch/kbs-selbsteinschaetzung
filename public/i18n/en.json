@@ -79,7 +79,7 @@
     "A5": "The teacher often asks again because she or he does not understand what I mean.",
     "A6": "The teacher shows this picture and asks: “What do you see in the picture?” Which answer is typical for you?",
     "A7": "When I say something, people often say: “Louder, please!” or “Once more, please.”",
-    "A8": "I speak so loudly and clearly that even the people in the last row understand me.",
+    "A8": "I speak so loudly and clearly that everyone in the whole classroom can understand me well.",
     "AK1": "How often do you raise your hand voluntarily in one lesson (45 minutes)?",
     "AK2": "In how many lessons do you not raise your hand at all?",
     "AK5": "Usually I wait until the teacher calls on me.",
@@ -248,7 +248,7 @@
     },
     "A_laut": {
       "staerke": "You speak loudly and clearly.",
-      "tipp": "Speak loudly and clearly – so that the last row can understand you too. Look at the class while you speak."
+      "tipp": "Speak loudly and clearly – so that everyone in the whole classroom can understand you well. Look at the class while you speak."
     },
     "AK_melden": {
       "staerke": "You raise your hand on your own and say your solutions.",

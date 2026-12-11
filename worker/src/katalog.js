@@ -141,8 +141,8 @@ export const FRAGEN = [
     sus: 'Wenn ich etwas sage, heißt es oft: „Bitte lauter!“ oder „Noch einmal, bitte.“',
     lk: 'Bei {Name} muss ich oft sagen: „Bitte lauter!“ oder „Noch einmal, bitte.“' },
   { id: 'A8', krit: 'A', typ: 'zust', pol: 1,
-    sus: 'Ich spreche so laut und deutlich, dass mich auch die Personen in der letzten Reihe verstehen.',
-    lk: '{Name} spricht so laut und deutlich, dass man es auch in der letzten Reihe versteht.' },
+    sus: 'Ich spreche so laut und deutlich, dass mich alle im ganzen Klassenraum gut verstehen.',
+    lk: '{Name} spricht so laut und deutlich, dass alle im ganzen Klassenraum es gut verstehen.' },
 
   /* ---------- Aktivität ---------- */
   { id: 'AK1', krit: 'AK', typ: 'liste',
@@ -483,7 +483,7 @@ export const RUECKMELDUNG = [
     tipp: 'Überlegen Sie kurz, bevor Sie sprechen: Was ist mein wichtigster Satz? Sagen Sie ihn kurz und klar.' },
   { id: 'A_laut', krit: 'A', fragen: ['A7', 'A8'],
     staerke: 'Sie sprechen laut und deutlich.',
-    tipp: 'Sprechen Sie laut und deutlich – so, dass auch die letzte Reihe Sie versteht. Schauen Sie dabei in die Klasse.' },
+    tipp: 'Sprechen Sie laut und deutlich – so, dass alle im ganzen Klassenraum Sie gut verstehen. Schauen Sie dabei in die Klasse.' },
   { id: 'AK_melden', krit: 'AK', fragen: ['AK1', 'AK2', 'AK5', 'AK10'],
     staerke: 'Sie melden sich von sich aus und sagen Ihre Lösungen.',
     tipp: 'Nehmen Sie sich vor: In jeder Stunde melde ich mich mindestens zweimal von selbst – zum Beispiel, wenn wir Aufgaben besprechen.' },

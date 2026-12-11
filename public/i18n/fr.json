@@ -79,7 +79,7 @@
     "A5": "L’enseignant pose souvent une nouvelle question parce qu’il ne comprend pas ce que je veux dire.",
     "A6": "L’enseignant montre cette image et demande : « Que voyez-vous sur l’image ? » Quelle réponse est typique pour vous ?",
     "A7": "Quand je dis quelque chose, on me dit souvent : « Plus fort, s’il vous plaît ! » ou « Encore une fois, s’il vous plaît. »",
-    "A8": "Je parle assez fort et clairement pour que même les personnes du dernier rang me comprennent.",
+    "A8": "Je parle assez fort et clairement pour que tout le monde dans la salle de classe me comprenne bien.",
     "AK1": "Combien de fois levez-vous la main volontairement pendant un cours (45 minutes) ?",
     "AK2": "Dans combien de cours ne levez-vous pas du tout la main ?",
     "AK5": "Le plus souvent, j’attends que l’enseignant m’interroge.",
@@ -248,7 +248,7 @@
     },
     "A_laut": {
       "staerke": "Vous parlez fort et clairement.",
-      "tipp": "Parlez fort et clairement – pour que le dernier rang vous comprenne aussi. Regardez la classe en parlant."
+      "tipp": "Parlez fort et clairement – pour que tout le monde dans la salle de classe vous comprenne bien. Regardez la classe en parlant."
     },
     "AK_melden": {
       "staerke": "Vous levez la main de vous-même et vous donnez vos solutions.",
