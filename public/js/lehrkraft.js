@@ -293,6 +293,18 @@ function ersteSchritte() {
         : el('div', { class: 'reihe' }, x.aktion || null, x.id ? el('button', { class: 'leise', onclick: () => schrittErledigt(x.id) }, 'erledigt') : null)))));
 }
 
+// Bereich wurde von der Verwaltung angelegt (oder die PIN zurückgesetzt): zum Ändern der PIN auffordern
+function pinHinweis() {
+  if (!alles.lehrkraft.pinVonVerwaltung) return null;
+  return el('div', { class: 'karte gelb reihe', style: 'justify-content:space-between' },
+    el('span', {}, el('strong', {}, 'Ihre PIN hat Herr Klawitter für Sie festgelegt. '), 'Bitte ändern Sie sie in eine eigene PIN – das dauert nur einen Moment.'),
+    el('button', { class: 'zweit', onclick: () => {
+      ansicht = 'einst'; render();
+      const f = app.querySelector('input[data-pin=alt]');
+      if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+    } }, 'PIN ändern'));
+}
+
 /* ---------- Übersicht: eine Karte pro Person ---------- */
 function standText(p) {
   if (p.status === 'neu') return el('span', { class: 'chip' }, p.geraet ? 'angemeldet' : 'nicht begonnen');
@@ -328,7 +340,7 @@ function uebersicht() {
   const kl = alles.einst.klassen;
   const schritte = ersteSchritte();
   if (!kl.length) {
-    return zeige(kopfleiste(), schritte || el('div', { class: 'karte blau' }, el('h2', {}, 'Willkommen!'),
+    return zeige(kopfleiste(), pinHinweis(), schritte || el('div', { class: 'karte blau' }, el('h2', {}, 'Willkommen!'),
       el('p', {}, 'Tragen Sie zuerst unter „Einstellungen“ Ihre Klassen ein. Danach finden Sie unter „Für die SuS“ den Link, die QR-Codes und die Handzettel.'),
       el('button', { onclick: () => { ansicht = 'einst'; render(); } }, 'Zu den Einstellungen')));
   }
@@ -378,6 +390,7 @@ function uebersicht() {
       el('button', { class: 'pdf-knopf', onclick: () => drucken({ klasse: klasseId }) }, 'Als PDF speichern / drucken'),
       hilfe(HILFE.gespraeche))) : null;
   zeige(kopfleiste(),
+    pinHinweis(),
     el('div', { class: 'werkzeug' }, klassenReiter),
     pdfKarte,
     schritte,
@@ -655,7 +668,7 @@ function einstellungen() {
     return b;
   }));
   const name = el('input', { type: 'text', value: alles.lehrkraft.name, maxlength: 50, style: 'max-width:300px' });
-  const pinAlt = el('input', { type: 'password', inputmode: 'numeric', maxlength: 4, style: 'max-width:120px' });
+  const pinAlt = el('input', { type: 'password', inputmode: 'numeric', maxlength: 4, style: 'max-width:120px', 'data-pin': 'alt' });
   const pinNeu = el('input', { type: 'password', inputmode: 'numeric', maxlength: 4, style: 'max-width:120px' });
   teile.push(el('div', { class: 'karte' }, el('h2', { style: 'margin-top:0' }, 'Ihr Name und Ihre PIN', hilfe(HILFE.pin)),
     el('div', { class: 'raster2' },
@@ -671,6 +684,7 @@ function einstellungen() {
           const r = await lk('pin', { alt: pinAlt.value, neu: pinNeu.value });
           if (!r.ok) return r.grund === 'ungueltig' ? hinweisZeigen('Die neue PIN muss aus genau 4 Ziffern bestehen.', 3500) : fehlerAnzeigen(r);
           pinAlt.value = ''; pinNeu.value = ''; hinweisZeigen('PIN geändert.');
+          if (alles.lehrkraft.pinVonVerwaltung) { await neuLaden(); render(); }
         } }, 'PIN ändern'))))));
 
   // Erweitert: Gewichtung

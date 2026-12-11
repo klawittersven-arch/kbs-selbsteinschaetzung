@@ -184,7 +184,22 @@ export default {
           for (const e of l) e.stats = await bereich(env, e.id).stats();
           return antwort({ ok: true, lehrkraefte: l });
         }
+        // Daten für die Handzettel eines Bereichs (nur Name, Adresse, Klassen, Runde – keine SuS-Daten)
+        if (r === 'handzettel' && !post) {
+          const lkE = ID_MUSTER.test(q('id')) ? (await v.adminListe()).find((x) => x.id === q('id')) : null;
+          if (!lkE) return mitStatus({ ok: false, grund: 'unbekannt' });
+          const e = await bereich(env, lkE.id).einst();
+          return antwort({ ok: true, lehrkraft: lkE, einst: { klassen: e.klassen, runde: e.runde } });
+        }
         if (!post) return mitStatus({ ok: false, grund: 'unbekannt' });
+        // Bereich für eine Kollegin / einen Kollegen anlegen (mit Klassen und PIN)
+        if (r === 'anlegen') {
+          const e = await v.anlegen(b, { vonVerwaltung: true });
+          if (!e.ok) return mitStatus(e);
+          const klassen = Array.isArray(b.klassen) ? b.klassen.map((k) => text(k, 20)).filter(Boolean) : [];
+          await bereich(env, e.lehrkraft.id).profilSetzen(e.lehrkraft, klassen);
+          return antwort(e);
+        }
         const id = String(b.id || '');
         if (!ID_MUSTER.test(id)) return mitStatus({ ok: false, grund: 'ungueltig' });
         if (r === 'pin') return mitStatus(await v.adminPinSetzen(id, String(b.pin || '')));

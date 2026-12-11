@@ -27,7 +27,7 @@ export class Verzeichnis extends DurableObject {
     return hmacHex(this._schluessel, t, laenge);
   }
 
-  oeffentlich(e) { return { id: e.id, slug: e.slug, anrede: e.anrede, name: e.name, ...anzeige(e.anrede, e.name) }; }
+  oeffentlich(e) { return { id: e.id, slug: e.slug, anrede: e.anrede, name: e.name, ...anzeige(e.anrede, e.name), pinVonVerwaltung: !!e.pinVonVerwaltung }; }
 
   /* ----- Schulpasswort („KBS“) ----- */
   async schulePruefen(passwort, netz) {
@@ -64,7 +64,9 @@ export class Verzeichnis extends DurableObject {
     return token;
   }
 
-  async anlegen(b) {
+  // Bereich anlegen – von der Lehrkraft selbst (mit Anmeldung) oder über die Verwaltung für eine Kollegin
+  // (dann ohne Anmeldung; die PIN ist als „von der Verwaltung vergeben“ markiert, bis die Lehrkraft sie ändert)
+  async anlegen(b, { vonVerwaltung = false } = {}) {
     const anrede = ANREDEN.includes(b.anrede) ? b.anrede : null;
     const name = nameSauber(b.name);
     if (anrede === null || !NAME_MUSTER.test(name) || name.length < 2) return { ok: false, grund: 'ungueltig', feld: 'name' };
@@ -75,8 +77,10 @@ export class Verzeichnis extends DurableObject {
     if (await this.s.get('slug:' + slug)) return { ok: false, grund: 'slug-vergeben', vorschlag: await this.slugVorschlag(slug) };
     if ((await this.eintraege()).length >= 300) return { ok: false, grund: 'voll' };
     const id = zufall(10);
-    const e = { id, slug, anrede, name, pin: await this.hmac('pin|' + id + '|' + b.pin), erstellt: Date.now(), zuletzt: Date.now() };
+    const e = { id, slug, anrede, name, pin: await this.hmac('pin|' + id + '|' + b.pin), erstellt: Date.now(), zuletzt: vonVerwaltung ? null : Date.now() };
+    if (vonVerwaltung) e.pinVonVerwaltung = true;
     await this.s.put({ ['lk:' + id]: e, ['slug:' + slug]: id });
+    if (vonVerwaltung) return { ok: true, lehrkraft: this.oeffentlich(e) };
     return { ok: true, token: await this.sitzungNeu(id), lehrkraft: this.oeffentlich(e) };
   }
 
@@ -134,6 +138,7 @@ export class Verzeichnis extends DurableObject {
     if (!PIN_MUSTER.test(String(neu || ''))) return { ok: false, grund: 'ungueltig' };
     if (e.pin !== (await this.hmac('pin|' + id + '|' + alt))) return { ok: false, grund: 'pin' };
     e.pin = await this.hmac('pin|' + id + '|' + neu);
+    delete e.pinVonVerwaltung;
     await this.s.put('lk:' + id, e);
     return { ok: true };
   }
@@ -185,6 +190,7 @@ export class Verzeichnis extends DurableObject {
     if (!e) return { ok: false, grund: 'unbekannt' };
     if (!PIN_MUSTER.test(String(pin || ''))) return { ok: false, grund: 'ungueltig' };
     e.pin = await this.hmac('pin|' + id + '|' + pin);
+    e.pinVonVerwaltung = true;
     await this.s.put('lk:' + id, e);
     await this.s.delete('pinfehl:' + id);
     await this.sitzungenLoeschen(id);

@@ -5,7 +5,7 @@
  *   art=handzettel  Handzettel für die SuS (je Klasse eine Seite) mit QR-Codes
  *   pid=…  eine Person · klasse=…  alle Personen einer Klasse (ohne: alle Klassen)
  */
-import { el, leeren, note } from './gemeinsam.js';
+import { api, el, leeren, note } from './gemeinsam.js';
 import { token, lk } from './lk-gemeinsam.js';
 
 const app = document.getElementById('app');
@@ -14,6 +14,7 @@ const q = new URLSearchParams(location.search);
 const art = q.get('art') === 'handzettel' ? 'handzettel' : 'gespraech';
 
 async function start() {
+  if (art === 'handzettel' && q.get('verwaltung')) return handzettel();
   if (!token()) {
     leeren(app).append(el('div', { class: 'karte', style: 'max-width:420px;margin:30px auto' }, 'Bitte zuerst im ', el('a', { href: '/lehrkraft/' }, 'Lehrkraft-Bereich'), ' anmelden.'));
     return;
@@ -98,8 +99,17 @@ function gespraechsbogen(p, d) {
 
 /* ---------- Handzettel (für die SuS) ---------- */
 async function handzettel() {
-  const r = await lk('alles');
-  if (!r.ok) { leeren(app).append(el('p', { class: 'fehler' }, 'Anmeldung abgelaufen – bitte im Lehrkraft-Bereich neu anmelden.')); return; }
+  // aus der Verwaltung (Herr Klawitter) für den Bereich einer Kollegin – sonst für den eigenen Bereich
+  let r;
+  if (q.get('verwaltung')) {
+    let pw = '';
+    try { pw = sessionStorage.getItem('se-v-pw') || ''; } catch (e) { /* */ }
+    r = await api('v/handzettel?id=' + encodeURIComponent(q.get('verwaltung')), { passwort: pw });
+    if (!r.ok) { leeren(app).append(el('p', { class: 'fehler' }, 'Bitte die Handzettel über die Verwaltungsseite öffnen (dort angemeldet).')); return; }
+  } else {
+    r = await lk('alles');
+    if (!r.ok) { leeren(app).append(el('p', { class: 'fehler' }, 'Anmeldung abgelaufen – bitte im Lehrkraft-Bereich neu anmelden.')); return; }
+  }
   const lkr = r.lehrkraft;
   const klassen = r.einst.klassen.filter((k) => !q.get('klasse') || k.id === q.get('klasse'));
   const susUrl = location.origin + '/' + lkr.slug;

@@ -21,6 +21,9 @@ const post = async (pfad, daten, token) => (await fetch(w.url + '/api/' + pfad, 
 try {
   /* ---------- Lehrkraft legt ihren Bereich an ---------- */
   const lkKontext = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  // Das Druckfenster öffnet sich in der App sofort – im Test nur merken, dass es aufgerufen wurde (sonst stört es page.pdf)
+  const DRUCK_MERKEN = () => { window.print = () => { window.__druckfenster = (window.__druckfenster || 0) + 1; }; };
+  await lkKontext.addInitScript(DRUCK_MERKEN);
   const lk = await lkKontext.newPage(); beobachten(lk);
   await lk.goto(w.url + '/lehrkraft/');
   await lk.fill('input[type=password]', 'kbs');
@@ -185,6 +188,7 @@ try {
 
   const [druck] = await Promise.all([lkKontext.waitForEvent('page'), lk.getByRole('button', { name: 'Als PDF speichern / drucken' }).click()]);
   await druck.locator('.gb').first().waitFor();
+  await druck.waitForFunction(() => window.__druckfenster === 1); ok('Druckfenster öffnet sich sofort');
   assert.equal(await druck.locator('.gb-seite').count(), 3); ok('Gesprächsbögen: 6 Personen auf 3 Seiten');
   assert.equal(await druck.locator('.gb-items').count(), 4); assert.equal(await druck.getByText('Beim Ausfüllen aufgefallen').count(), 0);
   assert.equal(await druck.locator('.gb-item').count(), 16); ok('je ausgefüllter Bogen 4 Items (Stärken / Darüber sprechen)');
@@ -239,7 +243,9 @@ try {
   assert.ok(!lkDaten.personen.some((p) => p.name === 'Test')); ok('Testansicht hat nichts gespeichert');
 
   /* ---------- Verwaltung ---------- */
-  const v = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); beobachten(v);
+  const vK = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await vK.addInitScript(DRUCK_MERKEN);
+  const v = await vK.newPage(); beobachten(v);
   await v.goto(w.url + '/verwaltung/');
   await v.getByText('Verwaltung einrichten').waitFor();
   const vp = v.locator('input[type=password]');
@@ -247,6 +253,35 @@ try {
   await v.getByRole('button', { name: 'Festlegen' }).click();
   await v.getByText('Lehrkraft-Bereiche (1)').waitFor(); ok('Verwaltung eingerichtet, Liste');
   await foto(v, '50_verwaltung');
+  // Bereich für eine Kollegin anlegen und ihre Handzettel drucken
+  await v.getByText('+ Bereich für eine Kollegin / einen Kollegen anlegen').click();
+  await v.getByPlaceholder('z. B. Haffner').fill('Probst');
+  assert.equal(await v.locator('#anlegen input[type=text]').nth(1).inputValue(), 'probst'); ok('Adresse wird vorgeschlagen');
+  await v.locator('#anlegen input[inputmode=numeric]').fill('1234');
+  await v.locator('#anlegen textarea').fill('3BFP1/1\n3BFP2/2\nFPLT1');
+  await v.getByRole('button', { name: 'Bereich anlegen' }).click();
+  await v.getByText('Bereich für Frau Probst ist angelegt.').waitFor();
+  await v.getByText('Lehrkraft-Bereiche (2)').waitFor(); ok('Verwaltung legt Bereich für Kollegin an');
+  await foto(v, '51_verwaltung_angelegt');
+  const [vh] = await Promise.all([v.context().waitForEvent('page'), v.getByRole('button', { name: 'Handzettel aller Klassen drucken' }).click()]);
+  await vh.locator('.hz-qr svg').first().waitFor();
+  assert.equal(await vh.locator('section.hz').count(), 3); assert.ok(await vh.getByText('bei Frau Probst').count()); ok('Handzettel der Kollegin aus der Verwaltung');
+  await vh.close();
+  // Die Kollegin meldet sich an und wird gebeten, die PIN zu ändern
+  const mK = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const m = await mK.newPage(); beobachten(m);
+  await m.goto(w.url + '/lehrkraft/');
+  await m.locator('input[type=password]').fill('KBS'); await m.getByRole('button', { name: 'Weiter' }).click();
+  await m.getByRole('button', { name: 'Frau Probst' }).click();
+  await m.locator('input[aria-label=PIN]').fill('1234'); await m.getByRole('button', { name: 'Anmelden' }).click();
+  await m.getByText('Ihre PIN hat Herr Klawitter für Sie festgelegt.').waitFor();
+  await foto(m, '52_kollegin_erster_start');
+  await m.getByRole('button', { name: 'PIN ändern' }).click();
+  await m.locator('input[data-pin=alt]').fill('1234'); await m.locator('input[data-pin=alt]').locator('xpath=following::input[1]').fill('5678');
+  await m.getByRole('button', { name: 'PIN ändern' }).click();
+  await m.getByText('PIN geändert.').waitFor();
+  await m.getByRole('button', { name: 'Übersicht' }).click();
+  assert.equal(await m.getByText('Ihre PIN hat Herr Klawitter für Sie festgelegt.').count(), 0); ok('Kollegin ändert PIN, Hinweis verschwindet');
 
   /* ---------- Startseite, unbekannte Adresse ---------- */
   const s = await (await browser.newContext(handy)).newPage(); beobachten(s);

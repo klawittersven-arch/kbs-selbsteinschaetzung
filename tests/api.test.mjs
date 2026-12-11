@@ -187,6 +187,22 @@ try {
   assert.ok((await post('v/pin', { id: h.lehrkraft.id, pin: '4321' }, V)).ok);
   assert.equal((await lk('alles')).status, 401); ok('PIN zurückgesetzt, alte Anmeldungen ungültig');
   assert.ok((await post('lk/anmelden', { schule: 'KBS', id: h.lehrkraft.id, pin: '4321' })).token); ok('Anmeldung mit neuer PIN (Sperre aufgehoben)');
+  {
+    // Bereich für eine Kollegin über die Verwaltung anlegen
+    assert.equal((await post('v/anlegen', { anrede: 'Frau', name: 'Probst', slug: 'probst', pin: '1234', klassen: ['3BFP1/1'] }, { 'X-Passwort': 'falsch' })).status, 401);
+    const va = await post('v/anlegen', { anrede: 'Frau', name: 'Probst', slug: 'probst', pin: '1234', klassen: ['3BFP1/1', '3BFP2/2', 'FPLT1'] }, V);
+    assert.ok(va.ok, JSON.stringify(va)); assert.ok(!va.token); assert.equal(va.lehrkraft.lehrkraftDativ, 'Frau Probst'); ok('Verwaltung legt Bereich für Kollegin an (ohne Anmeldung)');
+    assert.equal((await post('v/anlegen', { anrede: 'Frau', name: 'Probst', slug: 'probst', pin: '1234' }, V)).grund, 'slug-vergeben'); ok('Adresse doppelt → Vorschlag');
+    const st = await api('s/probst/start'); assert.deepEqual(st.klassen.map((k) => k.name), ['3BFP1/1', '3BFP2/2', 'FPLT1']); ok('Klassen der Kollegin für die SuS sichtbar');
+    const hz = await api('v/handzettel?id=' + va.lehrkraft.id, { kopf: V }); assert.equal(hz.einst.klassen.length, 3); assert.equal(hz.lehrkraft.slug, 'probst'); assert.ok(hz.einst.runde.name);
+    assert.equal((await api('v/handzettel?id=' + va.lehrkraft.id, { kopf: { 'X-Passwort': 'falsch' } })).status, 401); ok('Handzettel-Daten nur für die Verwaltung');
+    const an = await post('lk/anmelden', { schule: 'KBS', id: va.lehrkraft.id, pin: '1234' });
+    const MT = { Authorization: 'Bearer ' + an.token };
+    assert.equal((await api('lk/alles', { kopf: MT })).lehrkraft.pinVonVerwaltung, true); ok('Kollegin meldet sich an, wird um neue PIN gebeten');
+    assert.ok((await post('lk/pin', { alt: '1234', neu: '8642' }, MT)).ok);
+    assert.equal((await api('lk/alles', { kopf: MT })).lehrkraft.pinVonVerwaltung, false); ok('nach eigener PIN kein Hinweis mehr');
+    assert.ok((await post('v/loeschen', { id: va.lehrkraft.id }, V)).ok);
+  }
   assert.ok((await post('v/loeschen', { id: m2.lehrkraft.id }, V)).ok);
   assert.equal((await api('s/haffner2/start')).status, 404); assert.equal((await post('lk/schule', { schule: 'KBS' })).lehrkraefte.length, 1); ok('Bereich gelöscht');
 

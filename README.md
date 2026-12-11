@@ -58,6 +58,10 @@ speichern → nach ca. 1 Minute gilt das neue. Es steht absichtlich nicht in der
   Handzettel ist eine Zeile für den Abgabetermin zum Ausfüllen von Hand.
 - **Arbeitshaltung** (ohne Note) kann jede Lehrkraft abschalten, die **Gewichtung** unter „Erweitert“ ändern.
 - **Neue Runde** (z. B. nächstes Halbjahr): löscht alle SuS-Daten des Bereichs, Klassen und Einstellungen bleiben.
+- **Bereich für eine Kollegin anlegen** (wenn sie möglichst wenig selbst tun soll): in der Verwaltung
+  „+ Bereich für eine Kollegin / einen Kollegen anlegen“ – Anrede, Name, Adresse, PIN und Klassen eintragen, danach
+  „Handzettel aller Klassen drucken“. Die Kollegin meldet sich mit Schulpasswort und dieser PIN an und wird beim
+  Anmelden gebeten, die PIN zu ändern (ebenso nach „PIN zurücksetzen“).
 - **PIN vergessen**: in der Verwaltung „PIN zurücksetzen“ (alle Anmeldungen dieser Lehrkraft werden beendet).
 - **Rückmeldungen an die Lehrkraft** sind sofort sichtbar, schon ab der ersten (in kleinen Klassen also nicht ganz
   anonym – so gewollt; den SuS wird nur gesagt, dass Name und Uhrzeit nicht gespeichert werden).
