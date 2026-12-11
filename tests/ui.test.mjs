@@ -35,9 +35,18 @@ try {
   await lk.fill('textarea', '3BFP1/1\n3BFP1/2\n3BFP3/1');
   await foto(lk, '02_lk_bereich_anlegen_ausgefuellt');
   await lk.getByText('Bereich anlegen', { exact: true }).click();
+  await lk.getByRole('heading', { name: /Erste Schritte/ }).waitFor();
+  assert.equal(await lk.locator('.schritt.fertig').count(), 1); ok('Bereich angelegt, Checkliste „Erste Schritte“ (Klassen erledigt)');
+  await foto(lk, '03a_lk_erste_schritte');
+  // Hilfe-Knopf öffnet und schließt eine Erklärung
+  await lk.getByRole('button', { name: 'Für die SuS' }).click();
   await lk.getByRole('heading', { name: 'Für die SuS' }).waitFor();
-  assert.ok(await lk.locator('.qr svg').count() >= 2); ok('Bereich angelegt, Seite „Für die SuS“ mit QR-Codes');
+  assert.ok(await lk.locator('.qr svg').count() >= 2); ok('Seite „Für die SuS“ mit QR-Codes');
+  await lk.locator('button.hilfe').first().click();
+  await lk.locator('.hilfe-text:not([hidden])').waitFor();
   await foto(lk, '03_lk_fuer_die_sus');
+  await lk.keyboard.press('Escape');
+  assert.equal(await lk.locator('.hilfe-text:not([hidden])').count(), 0); ok('Hilfe (?) öffnet und schließt');
   const token = await lk.evaluate(() => JSON.parse(localStorage.getItem('se-lk-token')));
 
   /* ---------- SuS am Handy ---------- */
@@ -149,12 +158,25 @@ try {
   await lk.getByText('Ich melde mich oft, aber nicht immer.').waitFor(); ok('Übersicht zeigt Begründung');
   assert.ok(await lk.getByText('⚠ gleicher Vorname').count() >= 1); ok('gleicher Vorname markiert');
   assert.equal(await lk.getByText('Öffnen / bewerten').count(), 0); ok('kein Lehrkraft-Bogen mehr');
+  assert.equal(await lk.locator('button.pk').count(), 6); ok('Übersicht: eine Karte pro Person');
   await foto(lk, '30_lk_uebersicht');
-  await lk.getByRole('button', { name: 'Antworten ansehen' }).first().click();
+  await lk.getByRole('button', { name: /Abgeschickt \(/ }).click();
+  assert.equal(await lk.locator('button.pk').count(), 3); ok('Filter „Abgeschickt“');
+  await lk.getByRole('button', { name: /^Alle \(/ }).click();
+  await lk.locator('button.pk', { hasText: 'Ada' }).click();
+  await lk.locator('.gbw').waitFor();
+  assert.ok(await lk.locator('.gbw-text').innerText().then((t) => t.startsWith('Ich melde mich in fast jeder Stunde'))); ok('Kurzansicht mit Begründung');
+  await foto(lk, '31_lk_person_kurz');
+  await lk.getByRole('button', { name: 'Alle Antworten', exact: true }).click();
   await lk.getByRole('heading', { name: 'Antworten der Person' }).waitFor();
-  await foto(lk, '31_lk_person');
-  ok('Antworten der Person ansehen');
+  assert.equal(await lk.locator('.teilnote').count(), 6); ok('Alle Antworten mit Teilnoten');
+  await foto(lk, '31b_lk_person_alle');
+  const vorher = await lk.locator('.pkopf h1').innerText();
+  await lk.keyboard.press('ArrowRight');
+  await lk.waitForFunction((v) => document.querySelector('.pkopf h1').innerText !== v, vorher);
+  assert.ok(await lk.getByRole('heading', { name: 'Antworten der Person' }).count()); ok('Blättern zur nächsten Person (Ansicht bleibt)');
   await lk.getByRole('button', { name: '← Übersicht' }).click();
+  await lk.locator('button.pk:focus').waitFor(); ok('zurück zur Karte der zuletzt angesehenen Person');
   const [dl] = await Promise.all([lk.waitForEvent('download'), lk.getByRole('button', { name: '⬇ Excel' }).click()]);
   const xlsx = path.join(AUS, 'export.xlsx');
   await dl.saveAs(xlsx); ok('Excel heruntergeladen');

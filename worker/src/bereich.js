@@ -20,6 +20,7 @@ import {
 
 const MAX_PERSONEN = 400;
 const MAX_KLASSEN = 20;
+const SCHRITTE = ['test', 'handzettel', 'gespraech', 'aus']; // Checkliste „Erste Schritte“ (Lehrkraft-Seite)
 const BOGEN_LEER = () => ({ reihenfolge: null, seed: null, antworten: {}, zuSchnell: 0, status: 'neu', ah: { antworten: {}, fertig: false } });
 
 export class Bereich extends DurableObject {
@@ -40,6 +41,7 @@ export class Bereich extends DurableObject {
       arbeitshaltung: e.arbeitshaltung !== false,
       gewichte: { ...GEWICHTE_STANDARD, ...(e.gewichte || {}) },
       runde: e.runde || { name: rundeStandard(), start: Date.now() },
+      schritte: e.schritte || {},
       zuletzt: e.zuletzt || null
     };
   }
@@ -404,6 +406,12 @@ export class Bereich extends DurableObject {
       e.gewichte = g;
     }
     if (b.gewichteStandard) delete e.gewichte;
+    // Checkliste „Erste Schritte“: erledigte Schritte und „ausgeblendet“ (nur bekannte Schlüssel, nur ja/nein)
+    if (b.schritte && typeof b.schritte === 'object') {
+      const s = { ...(e.schritte || {}) };
+      for (const k of SCHRITTE) if (b.schritte[k] !== undefined) s[k] = !!b.schritte[k];
+      e.schritte = s;
+    }
     await this.s.put('einst', e);
     return { ok: true, einst: await this.einst() };
   }
