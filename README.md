@@ -2,8 +2,9 @@
 
 Webanwendung für die Karoline-Breitinger-Schule: Die SuS schätzen ihre mündliche Mitarbeit am Handy selbst ein und geben
 sich eine eigene Note mit Begründung. Die Lehrkraft füllt selbst keinen Bogen aus: Sie druckt je Person einen
-Gesprächsbogen (halbe Seite, zwei pro A4-Seite) mit Note aus dem Bogen, eigener Note, Begründung und einer Linie für die
-mündliche Note. Dazu gibt es eine anonyme Rückmeldung der SuS an die Lehrkraft.
+Gesprächsbogen (halbe Seite, zwei pro A4-Seite) mit Note aus dem Bogen, eigener Note, Begründung, vier ausgewählten
+Antworten (Stärken / Darüber sprechen – passend dazu, ob sich die Person besser oder schlechter einschätzt als der Bogen)
+und einer Linie für die mündliche Note. Dazu gibt es eine anonyme Rückmeldung der SuS an die Lehrkraft.
 
 Jede Lehrkraft legt sich selbst einen eigenen Bereich an (Schulpasswort + eigene PIN) und bekommt einen eigenen Link
 für ihre SuS (z. B. `/haffner`). Keine Lehrkraft sieht die Daten einer anderen.

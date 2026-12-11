@@ -166,6 +166,7 @@ try {
   await lk.locator('button.pk', { hasText: 'Ada' }).click();
   await lk.locator('.gbw').waitFor();
   assert.ok(await lk.locator('.gbw-text').innerText().then((t) => t.startsWith('Ich melde mich in fast jeder Stunde'))); ok('Kurzansicht mit Begründung');
+  assert.equal(await lk.locator('.gbw-item').count(), 4); ok('Kurzansicht mit den 4 Items');
   await foto(lk, '31_lk_person_kurz');
   await lk.getByRole('button', { name: 'Alle Antworten', exact: true }).click();
   await lk.getByRole('heading', { name: 'Antworten der Person' }).waitFor();
@@ -184,6 +185,11 @@ try {
   const [druck] = await Promise.all([lkKontext.waitForEvent('page'), lk.getByRole('button', { name: 'Gesprächsbögen der Klasse drucken' }).click()]);
   await druck.locator('.gb').first().waitFor();
   assert.equal(await druck.locator('.gb-seite').count(), 3); ok('Gesprächsbögen: 6 Personen auf 3 Seiten');
+  assert.equal(await druck.locator('.gb-items').count(), 4); assert.equal(await druck.getByText('Beim Ausfüllen aufgefallen').count(), 0);
+  assert.equal(await druck.locator('.gb-item').count(), 16); ok('je ausgefüllter Bogen 4 Items (Stärken / Darüber sprechen)');
+  await foto(druck, '34_gespraechsboegen_bildschirm');
+  const masse = await druck.locator('.gb-begr').evaluateAll((b) => b.map((x) => [x.scrollHeight, x.clientHeight, x.querySelector('.gb-text').style.fontSize, x.textContent.length]));
+  assert.ok(masse.every(([s, c]) => s <= c + 1), JSON.stringify(masse)); ok('Begründungen passen ins Feld');
   await foto(druck, '34_gespraechsboegen_bildschirm');
   await druck.emulateMedia({ media: 'print' });
   await druck.pdf({ path: path.join(AUS, 'gespraechsboegen_3BFP1-1.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });

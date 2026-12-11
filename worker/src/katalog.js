@@ -439,6 +439,104 @@ export function auffaelligkeiten(antworten, zuSchnell = 0) {
   return liste;
 }
 
+/* ---------- Vier Items für den Gesprächsbogen ----------
+ * Auswahl „passend zum Unterschied“: Gibt sich die Person eine mindestens 1,0 bessere Note, als der Bogen ergibt,
+ * kommen 1 Stärke + 3 Gesprächsanlässe auf den Bogen (woher kommt die Note aus dem Bogen?); gibt sie sich eine
+ * mindestens 1,0 schlechtere Note, 3 Stärken + 1 Gesprächsanlass (zum Ermutigen); sonst 2 + 2.
+ * Stärke = Antwort mit 3–4 Punkten, Gesprächsanlass = 0–1 Punkte (Punkte schon umgepolt). Extremere Antworten
+ * zuerst, bei Gleichstand Kernfragen, dann das stärker gewichtete Kriterium. Nie zwei Items aus demselben Kriterium
+ * (nur wenn sonst nichts übrig ist). Grenzfälle kommen nie auf den Bogen.
+ * KURZ: knappe Fassung jeder Frage für den Bogen (Aussagen in Ich-Form, damit „trifft voll zu“ dazu passt).
+ */
+const KERNFRAGEN = new Set(['AK1', 'AK2', 'AK10', 'AK5', 'R5', 'R1', 'T2', 'A1', 'A2', 'A8', 'Z1', 'Z2']);
+const GRENZFAELLE = new Set(['P1', 'Z4', 'T4', 'T5', 'A3', 'AK6']);
+export const KURZ = {
+  R1: '„Meine Lösung muss die Lehrkraft oft verbessern.“',
+  R5: '„Meine Antworten sind meistens fachlich richtig.“',
+  R3: '„Meine Antworten passen genau zur Frage.“',
+  R4: '„Ich erzähle oft von Dingen, die nicht zur Frage gehören.“',
+  T1: 'Was passt eher zu Ihnen?',
+  T2: 'Warum-Frage – was machen Sie meistens?',
+  T3: 'Antwort einer Mitschülerin ist nicht ganz richtig – was tun Sie?',
+  T4: '„Ich bringe passende Erfahrungen aus der Praxis ein.“',
+  T5: '„Beim Fallbeispiel erkenne ich, was wichtig ist.“',
+  T6: 'Schwierige Frage, Antwort steht nicht in den Unterlagen – was tun Sie?',
+  A1: '„Ich benutze die Fachbegriffe aus dem Unterricht.“',
+  A2: '„Ich antworte meist nur mit einem Wort oder halben Satz.“',
+  A3: '„Die anderen verstehen, was ich meine.“',
+  A4: 'Das Fachwort fällt Ihnen nicht ein – was tun Sie?',
+  A5: '„Die Lehrkraft fragt oft nach, weil sie mich nicht versteht.“',
+  A6: 'Bild beschreiben – welche Antwort ist typisch?',
+  A7: '„Oft heißt es: ‚Bitte lauter!‘ oder ‚Noch einmal, bitte.‘“',
+  A8: '„Mich verstehen alle im ganzen Klassenraum gut.“',
+  AK1: 'Wie oft melden Sie sich pro Stunde freiwillig?',
+  AK2: 'In wie vielen Stunden melden Sie sich gar nicht?',
+  AK10: '„Ich melde mich oft, bevor sich jemand anderes meldet.“',
+  AK5: '„Meistens warte ich, bis ich drangenommen werde.“',
+  AK6: '„Wenn ich beim Deutsch unsicher bin, sage ich lieber nichts.“',
+  AK7: '„Wenn ich etwas nicht verstehe, frage ich lieber nicht nach.“',
+  AK8: 'Was passt eher zu Ihnen?',
+  AK9: '„Am Anfang der Stunde mache ich mit, später höre ich auf.“',
+  Z1: '„Ich kann wiedergeben, was eine Mitschülerin gesagt hat.“',
+  Z2: '„Während jemand spricht, rede ich mit meinem Nachbarn.“',
+  Z3: '„Im Unterricht bin ich privat am Handy.“',
+  Z4: '„In Diskussionen ist mir wichtig, dass ich recht habe.“',
+  Z5: '„Ich kann akzeptieren, dass zwei Antworten richtig sein können.“',
+  P1: '„Bei Einzelarbeit habe ich nach 5 Minuten etwas aufgeschrieben.“',
+  P5: '„In Arbeitsphasen brauche ich lange, bis ich anfange.“',
+  P3: 'Sie verstehen eine Aufgabe nicht – was tun Sie?',
+  P4: '„In Gruppenarbeiten sage ich meine Ideen und arbeite mit.“'
+};
+const KURZ_ANTWORT = {
+  'T2:3': '„Ich erkläre die Antwort und verbinde sie mit früher Gelerntem.“',
+  'A6:3': '„… allein in ihrem Zimmer im Pflegeheim. Ich glaube, sie ist einsam …“'
+};
+
+function itemAntwort(f, wert) {
+  if (!f.opt) return SKALEN[f.typ][wert];
+  const t = KURZ_ANTWORT[`${f.id}:${wert}`] || f.opt[wert].sus;
+  return f.typ === 'wahl' && !t.startsWith('„') ? `„${t}“` : t;
+}
+
+export function gespraechsItems(antworten, selbst, eigene, gewichte = GEWICHTE_STANDARD) {
+  const a = antworten || {};
+  const kand = NOTEN_FRAGEN.map((f, i) => ({ f, i, p: GRENZFAELLE.has(f.id) ? null : punkte(f, a[f.id]) })).filter((x) => x.p !== null);
+  let nS = 2, nA = 2;
+  if (Number.isFinite(selbst) && Number.isFinite(eigene)) {
+    const d = runden1(selbst - eigene);
+    if (d >= 1) { nS = 1; nA = 3; } else if (d <= -1) { nS = 3; nA = 1; }
+  }
+  const rang = (x, y) => (KERNFRAGEN.has(x.f.id) ? 0 : 1) - (KERNFRAGEN.has(y.f.id) ? 0 : 1) || (gewichte[y.f.krit] || 0) - (gewichte[x.f.krit] || 0) || x.i - y.i;
+  const listen = {
+    S: kand.filter((x) => x.p >= 3).sort((x, y) => y.p - x.p || rang(x, y)),
+    A: kand.filter((x) => x.p <= 1).sort((x, y) => x.p - y.p || rang(x, y)),
+    M: kand.filter((x) => x.p === 2).sort(rang) // Reserve (teils, teils) – kommt als Gesprächsanlass auf den Bogen
+  };
+  const gewaehlt = [];
+  const nimm = (quelle, art, kritEinmal) => {
+    const x = listen[quelle].find((c) => !gewaehlt.some((g) => g.x === c) && (!kritEinmal || !gewaehlt.some((g) => g.x.f.krit === c.f.krit)));
+    if (x) gewaehlt.push({ x, art });
+    return !!x;
+  };
+  // abwechselnd auswählen, die größere Gruppe beginnt (z. B. Anlass, Stärke, Anlass, Anlass)
+  const plan = [];
+  for (let s = nS, an = nA, gross = nA >= nS ? 'A' : 'S'; s + an > 0;) {
+    const naechste = plan.length % 2 === 0 ? gross : (gross === 'A' ? 'S' : 'A');
+    const art = (naechste === 'A' ? an : s) > 0 ? naechste : (naechste === 'A' ? 'S' : 'A');
+    plan.push(art);
+    if (art === 'A') an--; else s--;
+  }
+  const fehlt = plan.filter((art) => !nimm(art, art, true));
+  for (const art of fehlt) {
+    const andere = art === 'A' ? 'S' : 'A';
+    nimm(andere, andere, true) || nimm('M', 'A', true) || nimm(art, art, false) || nimm(andere, andere, false) || nimm('M', 'A', false);
+  }
+  const reihe = (art) => gewaehlt.filter((g) => g.art === art).map(({ x }) => ({
+    id: x.f.id, art: art === 'S' ? 'staerke' : 'anlass', frage: KURZ[x.f.id] || x.f.sus, antwort: itemAntwort(x.f, a[x.f.id])
+  }));
+  return [...reihe('S'), ...reihe('A')];
+}
+
 /* ---------- Fassung für die Handys (ohne Punkte, ohne Polung) ---------- */
 
 // Die Lehrkraft sieht die Fragen so, wie die SuS sie gesehen haben (sie füllt selbst keinen Bogen aus –

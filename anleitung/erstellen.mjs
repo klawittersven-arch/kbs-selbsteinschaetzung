@@ -65,7 +65,7 @@ ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top
     → Fragen beantworten → Selbsteinschätzung ansehen → eigene Note mit Begründung abschicken. Übersetzung ins Englische und Französische ist eingebaut.</li>
   <li><b>Überblick:</b> Unter „Übersicht“ sehen Sie je Klasse, wer abgeschickt hat, die Note aus dem Bogen, die eigene Note und die Begründung.
     „Nach Unterschied sortieren“ zeigt, wer sich deutlich besser oder schlechter einschätzt, als der Bogen ergibt. Mit „Antworten ansehen“ sehen Sie alle Antworten einer Person.</li>
-  <li><b>Notengespräch:</b> „Gesprächsbögen der Klasse drucken“ – je Person eine halbe Seite (zwei pro A4-Seite) mit Note aus dem Bogen, eigener Note und Begründung.
+  <li><b>Notengespräch:</b> „Gesprächsbögen der Klasse drucken“ – je Person eine halbe Seite (zwei pro A4-Seite) mit Note aus dem Bogen, eigener Note, Begründung und vier ausgewählten Antworten (Stärken / Darüber sprechen).
     Unten ist eine Linie, auf der Sie die mündliche Note von Hand eintragen. Mit „⬇ Excel“ laden Sie die Übersicht herunter.</li>
   <li><b>Abschluss:</b> Unter „Einstellungen“ die Bögen schließen, wenn alle fertig sind. Im nächsten Halbjahr: „Neue Runde starten“ – Klassen und Einstellungen bleiben.</li>
 </ol>

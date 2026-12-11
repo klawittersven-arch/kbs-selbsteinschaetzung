@@ -210,9 +210,10 @@ const HILFE = {
   unterschied: 'Note aus dem Bogen minus eigene Note. Rot (+): Die Person gibt sich mindestens eine Note besser, als der Bogen ergibt. Grün (−): mindestens eine Note schlechter.',
   auffaellig: 'Hinweise, dass der Bogen vielleicht nicht sorgfältig ausgefüllt wurde: falsch beantwortete Kontrollfrage, widersprüchliche Antworten, fast immer dieselbe Antwort oder sehr schnelles Tippen. Ein guter Gesprächsanlass – kein Beweis.',
   doppelt: 'Gleicher Vorname in dieser Klasse – vielleicht hat sich jemand doppelt angemeldet (z. B. an einem zweiten Handy). Einen doppelten Eintrag löschen Sie in der Personenansicht unter „Person verwalten“.',
-  gespraeche: 'Öffnet eine Druckansicht: je Person eine halbe Seite mit beiden Noten und der Begründung, unten eine Linie für die mündliche Note. Zwei Personen passen auf eine A4-Seite.',
+  gespraeche: 'Öffnet eine Druckansicht: je Person eine halbe Seite mit beiden Noten, der Begründung und vier ausgewählten Antworten aus dem Bogen (Stärken / Darüber sprechen), unten eine Linie für die mündliche Note. Zwei Personen passen auf eine A4-Seite.',
   excel: 'Lädt eine Excel-Datei mit allen Personen herunter: Stand, beide Noten, Begründung, Auffälligkeiten und Teilnoten – z. B. zum Aufheben oder für die Notenliste.',
   vonHand: 'Für SuS, die den Bogen nicht ausgefüllt haben – dann sind sie beim Drucken der Gesprächsbögen trotzdem dabei. Meldet sich die Person später mit genau diesem Namen am Handy an, übernimmt sie den Eintrag.',
+  items: 'Vier Antworten aus dem Bogen für das Gespräch – dieselben stehen auf dem Gesprächsbogen. Stärken sind sehr günstige Antworten, „Darüber sprechen“ sehr ungünstige. Gibt sich die Person mindestens eine Note besser, als der Bogen ergibt, stehen hier 1 Stärke und 3 Gesprächsanlässe; gibt sie sich eine schlechtere Note, 3 Stärken und 1 Gesprächsanlass; sonst je 2. Bevorzugt werden Fragen, die besonders viel über die mündliche Note sagen (z. B. wie oft sich jemand meldet), und nie zwei aus demselben Bereich.',
   teilnote: 'Note je Kriterium. Daraus ergibt sich mit der Gewichtung (in Klammern) die Note aus dem Bogen.',
   freigeben: 'Die Antworten bleiben, aber eigene Note und Begründung werden gelöscht. Die Person kann dann Antworten ändern und neu abschicken – z. B. wenn sie sich vertippt hat.',
   loeschen: 'Entfernt die Person mit ihrem Bogen endgültig – z. B. bei einer doppelten Anmeldung.',
@@ -451,6 +452,12 @@ function kurzansicht(p) {
     stand ? el('div', { class: 'gbw-stand' }, stand) : null,
     el('div', { class: 'gbw-begr' }, el('div', { class: 'gbw-l' }, 'Begründung der Person'),
       el('div', { class: 'gbw-text' + (sus.begruendung ? '' : ' leer') }, sus.begruendung || 'Keine Begründung.')),
+    sus.items && sus.items.length ? el('div', { class: 'gbw-items' }, ...[['staerke', '▲ Stärken laut Bogen'], ['anlass', '▼ Darüber sprechen']].map(([art, titel], i) => {
+      const liste = sus.items.filter((x) => x.art === art);
+      return el('div', { class: 'gbw-spalte ' + art }, el('div', { class: 'gbw-l' }, titel, i === 1 ? hilfe(HILFE.items) : null),
+        ...(liste.length ? liste.map((x) => el('div', { class: 'gbw-item' }, el('div', { class: 'klein' }, x.id, ' · ', x.frage), el('div', { class: 'gbw-antwort' }, x.antwort)))
+          : [el('div', { class: 'klein' }, '–')]));
+    })) : null,
     sus.warnungen.length ? el('div', { class: 'gbw-warn' }, el('strong', {}, '⚠ Beim Ausfüllen aufgefallen'), hilfe(HILFE.auffaellig),
       el('ul', {}, ...sus.warnungen.map((w) => el('li', {}, w)))) : null);
 }
@@ -578,7 +585,7 @@ function fuerSus() {
         el('li', {}, 'Handzettel austeilen oder QR-Code zeigen. Die SuS füllen den Bogen am besten zu Hause aus (ca. 12 Minuten).'),
         el('li', {}, 'Die SuS tippen ihre Klasse an und tragen ihren Vornamen ein (bei gleichem Vornamen mit Anfangsbuchstaben des Nachnamens).'),
         el('li', {}, 'Am Ende sehen sie die Note aus dem Bogen, geben sich selbst eine Note mit Begründung und schicken ab.'),
-        el('li', {}, 'Unter „Übersicht“ die Gesprächsbögen drucken: je Person eine halbe Seite mit beiden Noten und der Begründung.'),
+        el('li', {}, 'Unter „Übersicht“ die Gesprächsbögen drucken: je Person eine halbe Seite mit beiden Noten, der Begründung und vier Antworten als Gesprächsanlass.'),
         el('li', {}, 'Notengespräch führen und die mündliche Note von Hand auf dem Gesprächsbogen eintragen.'),
         el('li', {}, 'Wenn alle fertig sind: unter „Einstellungen“ die Bögen schließen. Für das nächste Halbjahr: „Neue Runde starten“.'))));
 }

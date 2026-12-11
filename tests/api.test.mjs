@@ -1,7 +1,7 @@
 /* Ende-zu-Ende-Test der Schnittstelle (ohne Browser):  node tests/api.test.mjs */
 import assert from 'node:assert/strict';
 import { workerNachbauen } from './nachbau.mjs';
-import { FRAGEN, ARBEITSHALTUNG, FEEDBACK, auswerten, GEWICHTE_STANDARD } from '../worker/src/katalog.js';
+import { FRAGEN, ARBEITSHALTUNG, FEEDBACK, auswerten, GEWICHTE_STANDARD, gespraechsItems } from '../worker/src/katalog.js';
 import { LOESCHFRIST_MS } from '../worker/src/hilfen.js';
 
 const w = await workerNachbauen();
@@ -91,6 +91,22 @@ try {
   assert.equal((await lk('alles', null, mitToken(m3.token))).personen.length, 0); ok('andere Lehrkraft sieht keine fremden SuS');
   assert.equal((await lk('bewerten', { pid: pl.pid, antworten: { R1: 1 } })).status, 404); ok('Lehrkraft-Bogen gibt es nicht mehr');
   const pers = await lk('person?pid=' + pl.pid); assert.ok(pers.person.sus.auswertung.note); assert.ok(!('lk' in pers.person)); ok('Person-Ansicht (nur Antworten der Person)');
+  {
+    // Bogen ab.selbst, eigene 2,5 → Unterschied ≥ 1 → 1 Stärke + 3 Gesprächsanlässe, nie zwei aus demselben Kriterium, keine Grenzfälle
+    const it = pers.person.sus.items, d = Math.round((ab.selbst - 2.5) * 10) / 10;
+    assert.equal(it.length, 4);
+    const nS = it.filter((x) => x.art === 'staerke').length;
+    assert.equal(nS, d >= 1 ? 1 : d <= -1 ? 3 : 2);
+    const krit = it.map((x) => FRAGEN.find((f) => f.id === x.id).krit);
+    assert.equal(new Set(krit).size, 4);
+    assert.ok(!it.some((x) => ['P1', 'Z4', 'T4', 'T5', 'A3', 'AK6'].includes(x.id)));
+    assert.ok(it.every((x) => x.frage && x.antwort));
+    ok(`4 Items für den Gesprächsbogen (${nS} Stärke(n), Unterschied ${d})`);
+    const it2 = gespraechsItems(alleAntworten(3), 3.0, 3.0);
+    assert.equal(it2.filter((x) => x.art === 'staerke').length, 2); ok('ohne Unterschied: 2 Stärken + 2 Anlässe');
+    const it3 = gespraechsItems(alleAntworten(1), 4.5, 6.0);
+    assert.equal(it3.filter((x) => x.art === 'staerke').length, 3); ok('schlechter eingeschätzt: 3 Stärken + 1 Anlass');
+  }
   const kv = await lk('klasse-voll?klasse=' + k1); assert.ok(kv.personen.length >= 2); assert.equal(kv.lehrkraft, 'Frau Haffner'); assert.ok(kv.runde); ok('Daten für Gesprächsbögen');
   assert.ok((await lk('freigeben', { pid: pl.pid })).ok); ich = await sus('ich'); assert.equal(ich.bogen.status, 'offen'); ok('Bogen wieder freigegeben');
 

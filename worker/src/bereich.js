@@ -11,7 +11,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
   FRAGEN, ARBEITSHALTUNG, FEEDBACK, KRITERIEN, GEWICHTE_STANDARD,
-  frage, antwortGueltig, auswerten, auffaelligkeiten, feedbackGueltig, nachfrageGueltig, nachfragen, rueckmeldung
+  frage, antwortGueltig, auswerten, auffaelligkeiten, feedbackGueltig, nachfrageGueltig, nachfragen, rueckmeldung, gespraechsItems
 } from './katalog.js';
 import {
   zufall, TOKEN_ZEICHEN, TOKEN_MUSTER, ID_MUSTER, GERAET_MUSTER, KLASSE_MUSTER, NAME_MUSTER, noteLesen, text,
@@ -352,7 +352,8 @@ export class Bereich extends DurableObject {
       sus: begonnen ? { antworten: b.antworten, status: b.status, selbst: b.selbst ?? null, eigene: b.eigene ?? null,
         rueckmeldung: b.status !== 'offen' ? rueckmeldung(b.antworten, e.gewichte) : null,
         begruendung: b.begruendung || '', auswertung: auswerten(b.antworten, e.gewichte),
-        warnungen: auffaelligkeiten(b.antworten, b.zuSchnell), beantwortet: FRAGEN.filter((f) => b.antworten[f.id] !== undefined).length } : null,
+        warnungen: auffaelligkeiten(b.antworten, b.zuSchnell),
+        items: gespraechsItems(b.antworten, b.selbst ?? null, b.eigene ?? null, e.gewichte), beantwortet: FRAGEN.filter((f) => b.antworten[f.id] !== undefined).length } : null,
       ah: { sus: b.ah.antworten || {}, susFertig: !!b.ah.fertig }
     };
   }

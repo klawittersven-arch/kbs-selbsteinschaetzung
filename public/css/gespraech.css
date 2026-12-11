@@ -1,6 +1,6 @@
 /* Gesprächsbogen: je Person eine halbe A4-Seite, zwei Personen pro Seite */
 .gb-seite { width: 182mm; height: 273mm; margin: 0 auto 10mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; }
-.gb { height: 134mm; display: flex; flex-direction: column; gap: 3.2mm; padding: 2mm 0; color: #1b2430; font-size: 10pt; line-height: 1.35; overflow: hidden; }
+.gb { height: 134mm; display: flex; flex-direction: column; gap: 2.6mm; padding: 2mm 0; color: #1b2430; font-size: 10pt; line-height: 1.35; overflow: hidden; }
 .gb + .gb { border-top: 1pt dashed #9aa7b6; padding-top: 3.5mm; }
 .gb-leer { border-top: none !important; }
 .gb-kopf { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; border-bottom: 1.6pt solid #1d4f7a; padding-bottom: 2mm; }
@@ -15,12 +15,20 @@
 .gb-note .gb-w { grid-column: 2; grid-row: 1 / 3; font-size: 22pt; font-weight: 800; color: #1d4f7a; }
 .gb-l { font-weight: 700; font-size: 9.5pt; }
 .gb-status { font-size: 9pt; color: #8a6400; background: #fff6d6; border: 1pt solid #ecd98b; border-radius: 4pt; padding: 1mm 3mm; }
-.gb-begr { flex: 1 1 auto; min-height: 0; border: 1pt solid #d5dce5; border-radius: 6pt; padding: 2mm 4mm; overflow: hidden; }
+.gb-begr { flex: 0 1 auto; min-height: 14mm; border: 1pt solid #d5dce5; border-radius: 6pt; padding: 2mm 4mm; overflow: hidden; }
 .gb-text { margin-top: 1mm; white-space: pre-wrap; overflow-wrap: anywhere; }
-.gb-text.lang { font-size: 9pt; line-height: 1.3; }
-.gb-text.sehr-lang { font-size: 8pt; line-height: 1.25; }
-.gb-hinweis { font-size: 8.5pt; color: #4a5563; }
-.gb-notizen .gb-linie { border-bottom: 0.8pt solid #9aa7b6; height: 7mm; }
+.gb-items { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: 0 0 auto; }
+.gb-spalte { border: 1pt solid #d5dce5; border-radius: 6pt; padding: 1.2mm 3mm 1.6mm; display: flex; flex-direction: column; gap: 1.2mm; }
+.gb-spalte.staerke { border-color: #9fd0b4; background: #f3faf6; }
+.gb-spalte.anlass { border-color: #ecd98b; background: #fffbea; }
+.gb-sp-titel { font-weight: 700; font-size: 9pt; }
+.staerke .gb-sp-titel { color: #1f7a4d; }
+.anlass .gb-sp-titel { color: #8a6400; }
+.gb-item { line-height: 1.2; }
+.gb-frage { font-size: 8pt; color: #4a5563; }
+.gb-antwort { font-size: 8.5pt; font-weight: 700; }
+.gb-notizen { flex: 1 1 0; min-height: 9mm; display: flex; flex-direction: column; }
+.gb-notizen .gb-linie { flex: 1 1 auto; min-height: 6mm; background: repeating-linear-gradient(to bottom, transparent 0, transparent 6.2mm, #9aa7b6 6.2mm, #9aa7b6 6.5mm); }
 .gb-fuss { display: flex; gap: 10mm; align-items: flex-end; padding-top: 1mm; }
 .gb-feld { display: flex; align-items: flex-end; gap: 3mm; flex: 1; font-size: 10pt; }
 .gb-feld.gross { flex: 1.6; font-size: 12pt; font-weight: 700; }
@@ -32,3 +40,4 @@
   .gb-seite:last-child { break-after: auto; page-break-after: auto; }
   .gb * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.gb-text.leer { color: #6b7684; }
